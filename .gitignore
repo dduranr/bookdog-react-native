@@ -405,3 +405,5 @@ example
 
 .vscode/
 
+*.code-workspace
+.clinerules/
