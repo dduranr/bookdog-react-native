@@ -130,6 +130,16 @@ reading-tracker/
 
 ---
 
+## 4. Plan de Implementación por Fases (Granularizado y Secuencial)
+
+1. **Fase 1 — Configuración Inicial, Documentación y Conexión Base a FastAPI (PostgreSQL):** Inicializar Expo + TypeScript, verificar `README.md` y steering docs, y conectar temporalmente la app React Native directamente a la API FastAPI en `http://127.0.0.1:8000` (validando `/health` y endpoints CRUD).
+2. **Fase 2 — Módulo de Lectura y Visualización con Filtros (Paso 1 del CRUD):** Implementar el caso de uso y repositorio para listar registros desde la API, construir la pantalla `ReadingsListScreen` y el componente `ReadingCard`, e incorporar filtros de estado (`in_progress`, `completed`, etc.), búsqueda por título/autor y ordenamiento.
+3. **Fase 3 — Creación de Nuevos Registros (Paso 2 del CRUD):** Implementar el formulario de creación (`ReadingFormScreen`), autocompletado/sugerencias de autores y títulos con *debounce*, e integrar la petición POST hacia la API FastAPI.
+4. **Fase 4 — Actualización y Edición de Registros (Paso 3 del CRUD):** Habilitar la edición de registros existentes (título, autor, formato, idioma, fechas, estado) mediante peticiones PUT/PATCH hacia la API FastAPI con actualización optimista/reactiva en UI.
+5. **Fase 5 — Eliminación de Registros (Paso 4 del CRUD):** Implementar la eliminación de registros mediante la API FastAPI con confirmaciones visuales (*Alert*) previas.
+6. **Fase 6 — Persistencia Local (SQLite) y Sincronización Local-First (PostgreSQL):** Configurar `expo-sqlite` en la app para operar en modo *Local-First* offline y construir el mecanismo de sincronización manual con resolución *Last-Write-Wins* por `updated_at` contra FastAPI/Neon.
+7. **Fase 7 — Pruebas en Dispositivos Reales (Android 10 y Android 16):** Validar flujos completos en Motorola G8 Power Lite (Android 10 / API 29) y Samsung Galaxy 17 (Android 16 / API 36).
+
 ## 4. Plan de Implementación por Fases
 
 1. **Fase 1 — Base del proyecto, documentación y SQLite local:** Inicializar Expo + TypeScript, crear `docs/` con contratos y diagramas Mermaid, configurar `expo-sqlite` con el esquema `snake_case`, tema claro/oscuro, idioma (`en` por defecto / `es`) y 5 portadas *placeholder* aleatorias por render.

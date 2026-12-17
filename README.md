@@ -1,56 +1,31 @@
-# Welcome to your Expo app 👋
+# BookDog - Aplicación Móvil de Lecturas (React Native + Expo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**BookDog** es una aplicación móvil personal de gestión y análisis de hábitos de lectura desarrollada con **React Native**, **Expo SDK**, **Expo Router** y **Clean Architecture**. Sigue una arquitectura **Local-First** con persistencia local en SQLite y sincronización remota con un backend en **Python (FastAPI + PostgreSQL)** que soporta entornos locales y en la nube (ej. **Neon.com**).
 
-## Get started
+## Características Principales
 
-1. Install dependencies
+* **Enrutamiento por Archivos:** Expo Router en `src/app/`.
+* **Clean Architecture:** Separación estricta en capas (`src/domain/`, `src/data/`, `src/presentation/`, `src/app/`).
+* **Backend FastAPI y ETL:** Incluye un backend completo en FastAPI para operar con PostgreSQL (local o en la nube) y un script ETL idempotente para poblar la base de datos desde el archivo JSON histórico (`readings-history.json`). *(Nota: El backend original de referencia se encuentra en el proyecto Python `/Users/duran/Projects/www/python/BookDog-backend/`, del cual se provee documentación en `README-backend.md`)*.
+* **Sincronización Local-First:** Operación por defecto en SQLite local en el dispositivo con opción de sincronización manual hacia PostgreSQL en la nube.
+* **Internacionalización, Temas y Configuración:** Soporte completo para inglés/español, tema claro/oscuro, exportación de respaldos a la carpeta Downloads y métricas de lectura.
 
+## Documentación y Guías
+
+* [Backend y Endpoints (README-backend.md)](README-backend.md) *(Copia de referencia del backend original ubicado en `/Users/duran/Projects/www/python/BookDog-backend/README.md`)*
+* [Plan de Implementación y Arquitectura (.ia/specs/plan.md)](.ia/specs/plan.md)
+
+## Requisitos y Arranque
+
+1. **Instalar dependencias:**
    ```bash
-   npm install
+   npx expo install
    ```
 
-2. Start the app
-
+2. **Iniciar la aplicación móvil (Expo):**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+3. **Iniciar el backend FastAPI (opcional, para desarrollo directo con PostgreSQL):**
+   Ver instrucciones detalladas en [README-backend.md](README-backend.md).
