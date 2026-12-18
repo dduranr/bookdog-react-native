@@ -1,5 +1,5 @@
 /**
- * @file src/domain/entities/readingRecord.ts
+ * @file src/domain/entities/ReadingRecord.ts
  * @description Capa de Dominio - Entidad de negocio pura para un registro de lectura.
  * Llamado por: Casos de uso, repositorios y presentación.
  * Fin: Tipado estricto y universal de la lectura de libros en la aplicación BookDog.

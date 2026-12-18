@@ -1,13 +1,13 @@
 /**
- * @file src/data/repositories/readingRepositoryImpl.ts
+ * @file src/data/repositories/ReadingRepositoryImpl.ts
  * @description Capa de Datos - Implementación concreta del repositorio de lecturas.
  * Llamado por: Casos de uso de la aplicación.
  * Fin: Delegar las operaciones de datos hacia el Datasource remoto FastAPI (PostgreSQL).
  */
 
-import { ReadingRecord } from '../../domain/entities/readingRecord';
-import { ReadingRepository } from '../../domain/repositories/readingRepository';
-import { ApiReadingDataSource } from '../datasources/apiReadingDataSource';
+import { ReadingRecord } from '../../domain/entities/ReadingRecord';
+import { ReadingRepository } from '../../domain/repositories/ReadingRepository';
+import { ApiReadingDataSource } from '../data-sources/ApiReadingDataSource';
 
 export class ReadingRepositoryImpl implements ReadingRepository {
   private dataSource: ApiReadingDataSource;

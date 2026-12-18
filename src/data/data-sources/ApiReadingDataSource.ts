@@ -1,11 +1,11 @@
 /**
- * @file src/data/datasources/apiReadingDataSource.ts
+ * @file src/data/datasources/ApiReadingDataSource.ts
  * @description Capa de Datos - Datasource remoto para consumir la API FastAPI de PostgreSQL.
  * Llamado por: ReadingRepositoryImpl.
  * Fin: Realizar peticiones HTTP contra el backend FastAPI (`http://127.0.0.1:8000/api/v1/readings`).
  */
 
-import { ReadingRecord } from '../../domain/entities/readingRecord';
+import { ReadingRecord } from '../../domain/entities/ReadingRecord';
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
 

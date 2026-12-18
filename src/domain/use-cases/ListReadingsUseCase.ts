@@ -1,12 +1,12 @@
 /**
- * @file src/domain/useCases/listReadingsUseCase.ts
+ * @file src/domain/useCases/ListReadingsUseCase.ts
  * @description Capa de Dominio - Caso de uso para obtener y filtrar la lista de lecturas.
  * Llamado por: Pantallas de presentación (ej. ReadingsListScreen).
  * Fin: Ejecutar la lógica de negocio para recuperar y filtrar lecturas por estado, autor o título.
  */
 
-import { ReadingRecord, ReadingStatus } from '../entities/readingRecord';
-import { ReadingRepository } from '../repositories/readingRepository';
+import { ReadingRecord, ReadingStatus } from '../entities/ReadingRecord';
+import { ReadingRepository } from '../repositories/ReadingRepository';
 
 export class ListReadingsUseCase {
   private readingRepository: ReadingRepository;

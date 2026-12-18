@@ -8,7 +8,7 @@
 import { File, Paths } from 'expo-file-system';
 import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ReadingRepositoryImpl } from '../../data/repositories/readingRepositoryImpl';
+import { ReadingRepositoryImpl } from '../../data/repositories/ReadingRepositoryImpl';
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';
 

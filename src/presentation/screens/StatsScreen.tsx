@@ -6,11 +6,11 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
-import { ReadingRecord } from '../../domain/entities/readingRecord';
-import { ReadingRepositoryImpl } from '../../data/repositories/readingRepositoryImpl';
-import { useTheme } from '../theme/ThemeContext';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ReadingRepositoryImpl } from '../../data/repositories/ReadingRepositoryImpl';
+import { ReadingRecord } from '../../domain/entities/ReadingRecord';
 import { useLocale } from '../i18n/LocaleContext';
+import { useTheme } from '../theme/ThemeContext';
 
 const repository = new ReadingRepositoryImpl();
 

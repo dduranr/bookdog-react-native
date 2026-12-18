@@ -16,9 +16,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ReadingRepositoryImpl } from '../../data/repositories/readingRepositoryImpl';
-import { ReadingRecord, ReadingStatus } from '../../domain/entities/readingRecord';
-import { ListReadingsUseCase } from '../../domain/useCases/listReadingsUseCase';
+import { ReadingRepositoryImpl } from '../../data/repositories/ReadingRepositoryImpl';
+import { ReadingRecord, ReadingStatus } from '../../domain/entities/ReadingRecord';
+import { ListReadingsUseCase } from '../../domain/use-cases/ListReadingsUseCase';
 import { ReadingCard } from '../components/ReadingCard';
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';

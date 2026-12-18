@@ -140,13 +140,6 @@ reading-tracker/
 6. **Fase 6 — Persistencia Local (SQLite) y Sincronización Local-First (PostgreSQL):** Configurar `expo-sqlite` en la app para operar en modo *Local-First* offline y construir el mecanismo de sincronización manual con resolución *Last-Write-Wins* por `updated_at` contra FastAPI/Neon.
 7. **Fase 7 — Pruebas en Dispositivos Reales (Android 10 y Android 16):** Validar flujos completos en Motorola G8 Power Lite (Android 10 / API 29) y Samsung Galaxy 17 (Android 16 / API 36).
 
-## 4. Plan de Implementación por Fases
-
-1. **Fase 1 — Base del proyecto, documentación y SQLite local:** Inicializar Expo + TypeScript, crear `docs/` con contratos y diagramas Mermaid, configurar `expo-sqlite` con el esquema `snake_case`, tema claro/oscuro, idioma (`en` por defecto / `es`) y 5 portadas *placeholder* aleatorias por render.
-2. **Fase 2 — Importación histórica JSON, normalización y CRUD:** Implementar el importador del JSON histórico (descartando `id` antiguos, normalizando `title`/`author`, manteniendo `started_on`/`finished_on` como `YYYY-MM-DD` sin corrimiento de zona horaria y convirtiendo `created_at`/`updated_at` desde `UTC-6` a ISO/UTC), el CRUD completo y la búsqueda con *debounce* para evitar duplicados al escribir autor y título.
-3. **Fase 3 — Reglas de abandono, métricas y exportación JSON:** Implementar avisos a los `> 60` días desde `started_on`, clasificación automática en gráficas a los `> 90` días desde `started_on` (salvo estado explícito), cálculo de métricas (mensual, anual, acumulado, idioma, formato físico/digital, más releídos, autor favorito, año más/menos productivo, abandono y finalización) y exportación `.json` vía selector nativo.
-4. **Fase 4 — Sincronización manual con FastAPI + PostgreSQL (Neon):** Construir el API en FastAPI protegido por HTTPS y clave/token guardado en `expo-secure-store`, y el botón de sincronización manual con resolución *Last-Write-Wins* por `updated_at`.
-5. **Fase 5 — Pruebas en Android 10 y Android 16:** Instalar y probar flujos de archivos (`.json`), rendimiento y render en Motorola G8 Power Lite (Android 10 / API 29) y Samsung Galaxy 17 (Android 16 / API 36).
 
 ---
 
