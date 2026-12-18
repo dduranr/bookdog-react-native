@@ -6,10 +6,10 @@
  */
 
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { ReadingRecord } from '../../domain/entities/readingRecord';
-import { useTheme } from '../theme/ThemeContext';
+import { StyleSheet, Text, View } from 'react-native';
+import { ReadingRecord } from '../../domain/entities/ReadingRecord';
 import { useLocale } from '../i18n/LocaleContext';
+import { useTheme } from '../theme/ThemeContext';
 
 interface ReadingCardProps {
   reading: ReadingRecord;

@@ -1,11 +1,11 @@
 /**
- * @file src/domain/repositories/readingRepository.ts
+ * @file src/domain/repositories/ReadingRepository.ts
  * @description Capa de Dominio - Contrato (interfaz) del repositorio de lecturas.
  * Llamado por: Casos de uso de la aplicación.
  * Fin: Definir las operaciones agnósticas de persistencia y red para el dominio.
  */
 
-import { ReadingRecord } from '../entities/readingRecord';
+import { ReadingRecord } from '../entities/ReadingRecord';
 
 export interface ReadingRepository {
   getReadings(): Promise<ReadingRecord[]>;
