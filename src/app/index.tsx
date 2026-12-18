@@ -1,17 +1,12 @@
-import { Text, View, StyleSheet } from "react-native";
+/**
+ * @file src/app/index.tsx
+ * @description Capa de Enrutamiento (Expo Router) - Ruta raíz para la pestaña de lecturas.
+ * Llamado por: Expo Router.
+ * Fin: Renderizar la pantalla ReadingsListScreen.
+ */
 
-export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
-  );
+import { ReadingsListScreen } from '../presentation/screens/ReadingsListScreen';
+
+export default function IndexRoute() {
+  return <ReadingsListScreen />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
