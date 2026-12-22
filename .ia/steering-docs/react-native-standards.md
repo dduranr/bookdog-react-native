@@ -34,7 +34,7 @@ Definir las normas de desarrollo para asegurar la consistencia, rendimiento, tip
     * **snake_case:** Tablas, columnas y campos de DTOs de base de datos o API (SQLite / PostgreSQL), solo dentro de `data/`.
     * **Carpetas:** `kebab-case` (`use-cases/`, `data-sources/`).
     * **Archivos:** el archivo se llama igual que lo que exporta. `PascalCase` para clases, interfaces, tipos y componentes (`ReadingRecord.ts`, `ListReadingsUseCase.ts`, `ReadingCard.tsx`, `ThemeContext.tsx`); `camelCase` para funciones, hooks e instancias (`normalizeText.ts`, `useReadings.ts`, `readingMapper.ts`, `container.ts`). Excepciones: los archivos de `src/app/` (rutas de Expo Router) y los de configuración.
-    * **Pruebas:** junto al código, con sufijo `.test` (`normalizeText.test.ts`); nunca dentro de `src/app/`.
+    * **Pruebas:** en la misma carpeta que el código que prueban, con sufijo `.test` (`domain/rules/normalizeText.test.ts`, `data/mappers/readingMapper.test.ts`); un archivo puede cubrir varias funciones pequeñas relacionadas y lleva el nombre de la principal; nunca dentro de `src/app/`.
 * **Idioma:**
     * **Código, variables y funciones:** Estrictamente en **inglés**.
     * **Comentarios y JSDoc:** Deben redactarse siempre en **español**.

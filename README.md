@@ -125,9 +125,9 @@ Fuera de `src/` están `assets/` (recursos estáticos y portadas *placeholder*, 
 
 2. **Configurar la URL de la API:** crear `.env.development` en la raíz del proyecto con, por ejemplo:
    ```text
-   EXPO_PUBLIC_API_BASE_URL=http://127.0.0.1:8000/api/v1
+   EXPO_PUBLIC_API_BASE_URL=http://192.168.1.71:8000/api/v1
    ```
-   La URL no se escribe en el código. Si el archivo contiene datos privados, no se versiona.
+   *Nota:* La IP `192.168.1.71` es **sólo de referencia** para el entorno de desarrollo original; cada desarrollador debe reemplazarla por la **IP LAN** de su propia computadora en la red local. La URL no se escribe en el código. Si el archivo contiene datos privados, no se versiona.
 
 3. **Iniciar el backend FastAPI** (proyecto separado; ver [README-backend.md](README-backend.md)):
    * Configura el entorno en el proyecto backend Python (ej. `/Users/duran/Projects/www/python/BookDog-backend/`).
@@ -145,9 +145,11 @@ Fuera de `src/` están `assets/` (recursos estáticos y portadas *placeholder*, 
 
 ### En un teléfono físico
 
-`127.0.0.1` apunta al propio teléfono, no a tu computadora. Opciones:
-* Conectar por USB y ejecutar `adb reverse tcp:8000 tcp:8000`.
-* O usar la IP local de la computadora en `EXPO_PUBLIC_API_BASE_URL` y levantar uvicorn con `--host 0.0.0.0`.
+`127.0.0.1` apunta al propio teléfono, no a tu computadora. Para permitir el acceso a la API desde dispositivos externos en la red local:
+1. **Exponer FastAPI a toda la red:** Levanta el servidor con `fastapi dev app/main.py --host 0.0.0.0 --port 8000` (o `uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload`).
+2. **Configurar la IP LAN en React Native:** Configura `EXPO_PUBLIC_API_BASE_URL` en `.env.development` usando la IP LAN de tu computadora (por ejemplo, `http://192.168.1.71:8000/api/v1`). 
+   *Recuerda que `192.168.1.71` es **sólo de referencia**; debes usar la IP LAN correspondiente a tu entorno actual.*
+3. **Alternativa USB:** Conectar por USB y ejecutar `adb reverse tcp:8000 tcp:8000` manteniendo `127.0.0.1`.
 
 HTTP sin cifrar solo se permite en compilaciones de desarrollo (Expo Go no requiere configuración adicional); las compilaciones de producción exigen HTTPS.
 

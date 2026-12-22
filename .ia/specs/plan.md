@@ -39,7 +39,7 @@
     * `PascalCase` para clases, interfaces, tipos y componentes React: `ReadingRecord.ts`, `ListReadingsUseCase.ts`, `ReadingRepositoryImpl.ts`, `ReadingCard.tsx`, `ThemeContext.tsx`.
     * `camelCase` para funciones y hooks: `normalizeText.ts`, `getEffectiveStatus.ts`, `readingMapper.ts`, `useReadings.ts`, `container.ts` (exporta instancias).
     * Excepciones: los archivos de `src/app/` (`_layout.tsx`, `index.tsx`, `stats.tsx`…), porque Expo Router los convierte en rutas, y los archivos de configuración.
-    * Pruebas: archivo junto al código con sufijo `.test` (`normalizeText.test.ts`, `ListReadingsUseCase.test.ts`). Nunca dentro de `src/app/`.
+    * Pruebas: archivo en la **misma carpeta** que el código que prueba, con sufijo `.test` (`domain/rules/normalizeText.test.ts`, `domain/use-cases/readingUseCases.test.ts`, `data/mappers/readingMapper.test.ts`, `data/repositories/ReadingRepositoryImpl.test.ts`, `data/data-sources/httpClient.test.ts`). Un archivo de pruebas puede cubrir varias funciones pequeñas y relacionadas; en ese caso lleva el nombre de la principal. Nunca dentro de `src/app/`.
 
 ### 1.3 Entorno y Gestor de Paquetes
 

@@ -5,14 +5,13 @@
  * Fin: Permitir cambiar idioma, alternar tema y exportar datos a JSON.
  */
 
+import { listReadingsUseCase } from '@/di/container';
+import { Ionicons } from '@expo/vector-icons';
 import { File, Paths } from 'expo-file-system';
 import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ReadingRepositoryImpl } from '../../data/repositories/ReadingRepositoryImpl';
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';
-
-const repository = new ReadingRepositoryImpl();
 
 /**
  * Renderiza la pantalla de configuración para idioma, tema visual y exportación de respaldo JSON.
@@ -32,7 +31,7 @@ export const SettingsScreen: React.FC = () => {
   const handleExportJson = useCallback(async (): Promise<void> => {
     try {
       setExporting(true);
-      const readings = await repository.getReadings();
+      const readings = await listReadingsUseCase.execute();
       const jsonString = JSON.stringify(readings, null, 2);
 
       const fileName = `bookdog_backup_${new Date().toISOString().slice(0, 10)}.json`;
@@ -110,9 +109,22 @@ export const SettingsScreen: React.FC = () => {
           style={[styles.fullButton, { backgroundColor: colors.primary }]}
           onPress={toggleTheme}
         >
-          <Text style={styles.fullButtonText}>
-            {themeMode === 'light' ? `🌙 ${t('darkTheme')}` : `☀️ ${t('lightTheme')}`}
-          </Text>
+          {
+            themeMode==='light' ? (
+              <View style={styles.exportButtonContent}>
+                <Ionicons name="moon" size={18} color="#ffffff" />
+                <Text style={styles.fullButtonText}>
+                  {t('darkTheme')}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.exportButtonContent}>
+                <Ionicons name="sunny" size={18} color="#ffffff" />
+                <Text style={styles.fullButtonText}>
+                  {t('lightTheme')}
+                </Text>
+              </View>
+          )}
         </TouchableOpacity>
       </View>
 
@@ -135,9 +147,14 @@ export const SettingsScreen: React.FC = () => {
           }}
           disabled={exporting}
         >
-          <Text style={styles.fullButtonText}>
-            {exporting ? 'Exportando...' : `📥 ${t('exportJson')}`}
-          </Text>
+          {exporting ? (
+            <Text style={styles.fullButtonText}>{t('exporting')}</Text>
+          ) : (
+            <View style={styles.exportButtonContent}>
+              <Ionicons name="share-social" size={18} color="#FFFFFF" />
+              <Text style={styles.fullButtonText}>{t('shareJson')}</Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -192,5 +209,11 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 15,
+  },
+  exportButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
 });

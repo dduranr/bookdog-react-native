@@ -26,7 +26,7 @@ Este documento define la topología y arquitectura de la aplicación móvil **Bo
 * **Bases de datos remotas:** PostgreSQL local (desarrollo) y **Neon** (producción). Ver `database.md`.
 * **Preferencias de usuario (tema e idioma):** `@react-native-async-storage/async-storage`.
 * **Almacenamiento seguro:** `expo-secure-store` para la API key de sincronización.
-* **Red y seguridad:** HTTPS y API key (`X-API-Key` o `Bearer`) en producción. HTTP sin cifrar **solo** en compilaciones de desarrollo (variante `APP_VARIANT=development`). En teléfono físico, `127.0.0.1` apunta al propio teléfono: usar `adb reverse tcp:8000 tcp:8000` o la IP local de la computadora.
+* **Red y seguridad:** HTTPS y API key (`X-API-Key` o `Bearer`) en producción. HTTP sin cifrar **solo** en compilaciones de desarrollo (variante `APP_VARIANT=development`). En teléfono físico, `127.0.0.1` apunta al propio teléfono. Para permitir que dispositivos externos accedan a la API, levanta FastAPI con `--host 0.0.0.0 --port 8000` y configura en `.env.development` la IP LAN de tu máquina de desarrollo (por ejemplo `EXPO_PUBLIC_API_BASE_URL="http://192.168.1.71:8000/api/v1"` — la IP `192.168.1.71` es sólo de referencia y cada usuario debe usar su propia IP LAN). Como alternativa por USB se puede usar `adb reverse tcp:8000 tcp:8000`.
 
 ## Distribución de Capas (Clean Architecture en `src/`)
 1. **`src/app/`**: **solo** rutas y layouts de Expo Router. Cada archivo de esta carpeta se convierte en una ruta: no colocar archivos auxiliares.
