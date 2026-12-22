@@ -1,11 +1,18 @@
 /**
  * @file src/presentation/screens/ReadingsListScreen.tsx
- * @description Capa de Presentación - Pantalla para listar y filtrar lecturas desde la API.
+ * @description Capa de Presentación - Pantalla para listar y filtrar lecturas.
  * Llamado por: Expo Router (`src/app/index.tsx`).
- * Fin: Mostrar la lista de lecturas con buscador, filtros y conexión al backend FastAPI.
+ * Fin: Mostrar la lista de lecturas con buscador y filtros. Carga la lista UNA vez (y al refrescar), con
+ * cancelación, y filtra en memoria con `filterReadings`: buscar o filtrar no genera peticiones.
+ * Nota: pantalla transitoria; se migrará a `features/readings` con su hook `useReadings`.
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { listReadingsUseCase } from '@/di/container';
+import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import { isCancelledError } from '@/domain/errors/RepositoryError';
+import { filterReadings } from '@/domain/rules/filterReadings';
+import { useToday } from '@/shared/hooks/useToday';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -16,15 +23,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ReadingRepositoryImpl } from '../../data/repositories/ReadingRepositoryImpl';
-import { ReadingRecord, ReadingStatus } from '../../domain/entities/ReadingRecord';
-import { ListReadingsUseCase } from '../../domain/use-cases/ListReadingsUseCase';
 import { ReadingCard } from '../components/ReadingCard';
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';
-
-const repository = new ReadingRepositoryImpl();
-const listUseCase = new ListReadingsUseCase(repository);
 
 /**
  * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado y refresco manual.
@@ -34,99 +35,114 @@ const listUseCase = new ListReadingsUseCase(repository);
 export const ReadingsListScreen: React.FC = () => {
   const { colors } = useTheme();
   const { t } = useLocale();
+  const today = useToday();
 
   const [readings, setReadings] = useState<ReadingRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<ReadingStatus | 'all'>('all');
+  const currentLoad = useRef<AbortController | null>(null);
 
   const statuses = useMemo<{ key: ReadingStatus | 'all'; label: string }[]>(
     () => [
       { key: 'all', label: t('all') },
       { key: 'in_progress', label: t('inProgress') },
       { key: 'completed', label: t('completed') },
+      { key: 'paused', label: t('paused') },
       { key: 'abandoned', label: t('abandoned') },
     ],
-    [t]
+    [t],
   );
 
-  useEffect(() => {
-    let isActive = true;
+  /**
+   * Carga la lista de lecturas. Una carga nueva aborta la anterior; las cancelaciones no son errores.
+   *
+   * @param mode - `initial` muestra el indicador de carga; `refresh` usa el del gesto de refrescar.
+   * @returns Promesa resuelta al terminar la carga.
+   */
+  const loadReadings = useCallback(async (mode: 'initial' | 'refresh'): Promise<void> => {
+    currentLoad.current?.abort();
+    const controller = new AbortController();
+    currentLoad.current = controller;
 
-    const loadReadings = async (): Promise<void> => {
+    if (mode === 'refresh') setRefreshing(true);
+    else setLoading(true);
+    setHasError(false);
+
+    try {
+      setReadings(await listReadingsUseCase.execute({ signal: controller.signal }));
+    } catch (error) {
+      if (isCancelledError(error)) return;
+      if (__DEV__) console.error('No se pudieron cargar las lecturas:', error);
+      setHasError(true);
+    } finally {
+      if (currentLoad.current === controller) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    currentLoad.current?.abort();
+    currentLoad.current = controller;
+
+    const fetchInitial = async (): Promise<void> => {
       try {
-        const data = await listUseCase.execute({
-          status: selectedStatus,
-          query: searchQuery,
-        });
-        if (!isActive) {
-          return;
-        }
-        setError(null);
+        const data = await listReadingsUseCase.execute({ signal: controller.signal });
+        if (controller.signal.aborted) return;
         setReadings(data);
-      } catch {
-        if (!isActive) {
-          return;
-        }
-        setError(t('errorLoading'));
+        setHasError(false);
+      } catch (error) {
+        if (isCancelledError(error) || controller.signal.aborted) return;
+        if (__DEV__) console.error('No se pudieron cargar las lecturas:', error);
+        setHasError(true);
       } finally {
-        if (isActive) {
+        if (currentLoad.current === controller) {
           setLoading(false);
-          setRefreshing(false);
         }
       }
     };
 
-    void loadReadings();
+    void fetchInitial();
 
     return () => {
-      isActive = false;
+      controller.abort();
+      if (currentLoad.current === controller) {
+        currentLoad.current = null;
+      }
     };
-  }, [selectedStatus, searchQuery, t]);
+  }, []);
+
+
+
+
+
+
+
+  const visibleReadings = useMemo(
+    () => filterReadings(readings, { status: selectedStatus, query: searchQuery }, today),
+    [readings, selectedStatus, searchQuery, today],
+  );
 
   const handleSearchChange = useCallback((text: string): void => {
-    setLoading(true);
     setSearchQuery(text);
   }, []);
 
   const handleSelectStatus = useCallback((status: ReadingStatus | 'all'): void => {
-    setLoading(true);
     setSelectedStatus(status);
   }, []);
 
   const handleRetry = useCallback((): void => {
-    setLoading(true);
-    setError(null);
-    void listUseCase
-      .execute({ status: selectedStatus, query: searchQuery })
-      .then((data) => {
-        setReadings(data);
-      })
-      .catch(() => {
-        setError(t('errorLoading'));
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, [selectedStatus, searchQuery, t]);
+    void loadReadings('initial');
+  }, [loadReadings]);
 
   const handleRefresh = useCallback((): void => {
-    setRefreshing(true);
-    void listUseCase
-      .execute({ status: selectedStatus, query: searchQuery })
-      .then((data) => {
-        setError(null);
-        setReadings(data);
-      })
-      .catch(() => {
-        setError(t('errorLoading'));
-      })
-      .finally(() => {
-        setRefreshing(false);
-      });
-  }, [selectedStatus, searchQuery, t]);
+    void loadReadings('refresh');
+  }, [loadReadings]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -181,9 +197,9 @@ export const ReadingsListScreen: React.FC = () => {
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={[styles.loadingText, { color: colors.subText }]}>{t('loading')}</Text>
         </View>
-      ) : error ? (
+      ) : hasError ? (
         <View style={styles.centerContainer}>
-          <Text style={[styles.errorText, { color: colors.text }]}>{error}</Text>
+          <Text style={[styles.errorText, { color: colors.text }]}>{t('errorLoading')}</Text>
           <TouchableOpacity
             style={[styles.retryButton, { backgroundColor: colors.primary }]}
             onPress={handleRetry}
@@ -193,7 +209,7 @@ export const ReadingsListScreen: React.FC = () => {
         </View>
       ) : (
         <FlatList
-          data={readings}
+          data={visibleReadings}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <ReadingCard reading={item} />}
           contentContainerStyle={styles.listContent}

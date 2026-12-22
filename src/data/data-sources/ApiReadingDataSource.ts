@@ -1,143 +1,91 @@
 /**
- * @file src/data/datasources/ApiReadingDataSource.ts
- * @description Capa de Datos - Datasource remoto para consumir la API FastAPI de PostgreSQL.
- * Llamado por: ReadingRepositoryImpl.
- * Fin: Realizar peticiones HTTP contra el backend FastAPI (`http://127.0.0.1:8000/api/v1/readings`).
+ * @file src/data/data-sources/ApiReadingDataSource.ts
+ * @description Capa de Datos - Datasource remoto que consume la API FastAPI de lecturas.
+ * Llamado por: `ReadingRepositoryImpl` (a través de la interfaz `ReadingDataSource`).
+ * Fin: Realizar las peticiones HTTP y devolver DTOs validados. La URL base se lee de la
+ * variable `EXPO_PUBLIC_API_BASE_URL` (por ejemplo, `http://127.0.0.1:8000/api/v1` en `.env.development`).
  */
 
-import { ReadingRecord } from '../../domain/entities/ReadingRecord';
+import { RepositoryError } from '@/domain/errors/RepositoryError';
+import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '../dtos/ReadingDto';
+import { parseReadingDto, parseReadingDtoList } from '../mappers/readingMapper';
+import { httpRequest } from './httpClient';
+import { ReadingDataSource } from './ReadingDataSource';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
+export class ApiReadingDataSource implements ReadingDataSource {
+  private readonly baseUrl: string;
 
-export class ApiReadingDataSource {
-  async fetchReadings(): Promise<ReadingRecord[]> {
-    const response = await fetch(`${API_BASE_URL}/readings`, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json' },
-    });
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-    const data = await response.json();
-    return data.map((item: any) => ({
-      id: String(item.id),
-      title: item.title,
-      author: item.author,
-      format: item.format,
-      language: item.language,
-      startedOn: item.started_on,
-      finishedOn: item.finished_on || null,
-      readingStatus: item.reading_status,
-      createdAt: item.created_at,
-      updatedAt: item.updated_at,
-      ownerId: String(item.owner_id || '1'),
-      syncStatus: item.sync_status || 'synced',
-      isDeleted: Boolean(item.is_deleted),
-    }));
+  /**
+   * @param baseUrl - URL base de la API; por defecto, la variable `EXPO_PUBLIC_API_BASE_URL`.
+   * @throws Error si no hay URL configurada (error de configuración del desarrollador).
+   */
+  constructor(baseUrl: string | undefined = process.env.EXPO_PUBLIC_API_BASE_URL) {
+    if (!baseUrl) {
+      throw new Error('Falta la variable de entorno EXPO_PUBLIC_API_BASE_URL.');
+    }
+    this.baseUrl = baseUrl.replace(/\/+$/, '');
   }
 
-  async fetchReadingById(id: string): Promise<ReadingRecord | null> {
-    const response = await fetch(`${API_BASE_URL}/readings/${id}`, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json' },
-    });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-    const item = await response.json();
-    return {
-      id: String(item.id),
-      title: item.title,
-      author: item.author,
-      format: item.format,
-      language: item.language,
-      startedOn: item.started_on,
-      finishedOn: item.finished_on || null,
-      readingStatus: item.reading_status,
-      createdAt: item.created_at,
-      updatedAt: item.updated_at,
-      ownerId: String(item.owner_id || '1'),
-      syncStatus: item.sync_status || 'synced',
-      isDeleted: Boolean(item.is_deleted),
-    };
+  /**
+   * Pide la lista de lecturas a la API.
+   *
+   * @param signal - Señal para cancelar la petición.
+   * @returns Los DTOs validados.
+   */
+  async fetchReadings(signal?: AbortSignal): Promise<ReadingDto[]> {
+    const data = await httpRequest(`${this.baseUrl}/readings`, { signal });
+    return parseReadingDtoList(data);
   }
 
-  async createReading(reading: Omit<ReadingRecord, 'id' | 'createdAt' | 'updatedAt'>): Promise<ReadingRecord> {
-    const payload = {
-      title: reading.title,
-      author: reading.author,
-      format: reading.format,
-      language: reading.language,
-      started_on: reading.startedOn,
-      finished_on: reading.finishedOn || null,
-      reading_status: reading.readingStatus,
-      owner_id: reading.ownerId,
-      sync_status: reading.syncStatus,
-      is_deleted: reading.isDeleted,
-    };
-    const response = await fetch(`${API_BASE_URL}/readings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-    const item = await response.json();
-    return {
-      id: String(item.id),
-      title: item.title,
-      author: item.author,
-      format: item.format,
-      language: item.language,
-      startedOn: item.started_on,
-      finishedOn: item.finished_on || null,
-      readingStatus: item.reading_status,
-      createdAt: item.created_at,
-      updatedAt: item.updated_at,
-      ownerId: String(item.owner_id || '1'),
-      syncStatus: item.sync_status || 'synced',
-      isDeleted: Boolean(item.is_deleted),
-    };
+  /**
+   * Pide una lectura a la API.
+   *
+   * @param id - Identificador de la lectura.
+   * @param signal - Señal para cancelar la petición.
+   * @returns El DTO validado, o `null` si la API responde que no existe.
+   */
+  async fetchReadingById(id: string, signal?: AbortSignal): Promise<ReadingDto | null> {
+    try {
+      const data = await httpRequest(`${this.baseUrl}/readings/${encodeURIComponent(id)}`, { signal });
+      return parseReadingDto(data);
+    } catch (error) {
+      if (error instanceof RepositoryError && error.kind === 'not_found') return null;
+      throw error;
+    }
   }
 
-  async updateReading(id: string, reading: Partial<ReadingRecord>): Promise<ReadingRecord> {
-    const payload: any = {};
-    if (reading.title !== undefined) payload.title = reading.title;
-    if (reading.author !== undefined) payload.author = reading.author;
-    if (reading.format !== undefined) payload.format = reading.format;
-    if (reading.language !== undefined) payload.language = reading.language;
-    if (reading.startedOn !== undefined) payload.started_on = reading.startedOn;
-    if (reading.finishedOn !== undefined) payload.finished_on = reading.finishedOn;
-    if (reading.readingStatus !== undefined) payload.reading_status = reading.readingStatus;
-    if (reading.syncStatus !== undefined) payload.sync_status = reading.syncStatus;
-    if (reading.isDeleted !== undefined) payload.is_deleted = reading.isDeleted;
+  /**
+   * Crea una lectura en la API.
+   *
+   * @param payload - Cuerpo de la petición.
+   * @returns El DTO de la lectura creada.
+   */
+  async createReading(payload: ReadingCreatePayload): Promise<ReadingDto> {
+    const data = await httpRequest(`${this.baseUrl}/readings`, { method: 'POST', body: payload });
+    return parseReadingDto(data);
+  }
 
-    const response = await fetch(`${API_BASE_URL}/readings/${id}`, {
+  /**
+   * Edita una lectura en la API.
+   *
+   * @param id - Identificador de la lectura.
+   * @param payload - Solo los campos que cambian.
+   * @returns El DTO de la lectura actualizada.
+   */
+  async updateReading(id: string, payload: ReadingUpdatePayload): Promise<ReadingDto> {
+    const data = await httpRequest(`${this.baseUrl}/readings/${encodeURIComponent(id)}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
+      body: payload,
     });
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-    const item = await response.json();
-    return {
-      id: String(item.id),
-      title: item.title,
-      author: item.author,
-      format: item.format,
-      language: item.language,
-      startedOn: item.started_on,
-      finishedOn: item.finished_on || null,
-      readingStatus: item.reading_status,
-      createdAt: item.created_at,
-      updatedAt: item.updated_at,
-      ownerId: String(item.owner_id || '1'),
-      syncStatus: item.sync_status || 'synced',
-      isDeleted: Boolean(item.is_deleted),
-    };
+    return parseReadingDto(data);
   }
 
-  async deleteReading(id: string): Promise<boolean> {
-    const response = await fetch(`${API_BASE_URL}/readings/${id}`, {
-      method: 'DELETE',
-      headers: { 'Accept': 'application/json' },
-    });
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-    return true;
+  /**
+   * Elimina una lectura en la API (borrado lógico).
+   *
+   * @param id - Identificador de la lectura.
+   */
+  async deleteReading(id: string): Promise<void> {
+    await httpRequest(`${this.baseUrl}/readings/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }
 }

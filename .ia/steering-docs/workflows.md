@@ -13,7 +13,15 @@ Ejecutar desde la raíz del proyecto (`/Users/duran/Projects/www/react-native/Bo
 
 ## Backend y Red durante el Desarrollo
 * El backend FastAPI vive en un **repositorio separado**; se levanta desde allí (por ejemplo con `uvicorn`) y se comprueba con `/health`.
-* En un teléfono físico, `127.0.0.1` apunta al propio teléfono. Opciones: `adb reverse tcp:8000 tcp:8000` (USB), o la IP local de la computadora con `uvicorn --host 0.0.0.0`.
+* **Exponer la API para acceso desde dispositivos en la red LAN:**
+  * Levantar el servidor FastAPI exponiéndolo a todas las interfaces de red con el comando:
+    ```bash
+    fastapi dev app/main.py --host 0.0.0.0 --port 8000
+    # o bien con uvicorn:
+    uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ```
+  * En un teléfono físico, `127.0.0.1` apunta al propio teléfono, impidiendo que alcance la API de la computadora. Para solucionarlo, configura la variable `EXPO_PUBLIC_API_BASE_URL` en `.env.development` apuntando a la **IP LAN de tu computadora en desarrollo** (por ejemplo, `http://192.168.1.71:8000/api/v1`).
+  * *Nota importante:* La IP `192.168.1.71` es **sólo de referencia** para el entorno de desarrollo original; cada desarrollador debe obtener y configurar su propia IP LAN (ej. ejecutando `ipconfig` en Windows o `ifconfig` / `ip route` en macOS/Linux). Como alternativa por USB, también se puede usar `adb reverse tcp:8000 tcp:8000` manteniendo `127.0.0.1`.
 * HTTP sin cifrar solo se permite en compilaciones de desarrollo (variante `APP_VARIANT=development`, con `app.config.ts` y el plugin `expo-build-properties`). Las compilaciones de producción exigen HTTPS. Expo Go no necesita esta configuración.
 
 ## Verificación de Código y Calidad (QA)
