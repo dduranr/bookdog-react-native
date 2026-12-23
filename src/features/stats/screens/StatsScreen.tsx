@@ -5,12 +5,12 @@
  * Fin: Mostrar métricas acumuladas y distribución de lecturas de forma simple y nativa.
  */
 
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { listReadingsUseCase } from '@/di/container';
 import { ReadingRecord } from '@/domain/entities/ReadingRecord';
-import { useTheme } from '../theme/ThemeContext';
-import { useLocale } from '../i18n/LocaleContext';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocale } from '../../../shared/i18n/LocaleContext';
+import { useTheme } from '../../../shared/theme/ThemeContext';
 
 export const StatsScreen: React.FC = () => {
   const { colors } = useTheme();

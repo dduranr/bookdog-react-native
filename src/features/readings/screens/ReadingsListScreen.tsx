@@ -23,9 +23,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useLocale } from '../../../shared/i18n/LocaleContext';
+import { useTheme } from '../../../shared/theme/ThemeContext';
 import { ReadingCard } from '../components/ReadingCard';
-import { useLocale } from '../i18n/LocaleContext';
-import { useTheme } from '../theme/ThemeContext';
 
 /**
  * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado y refresco manual.
