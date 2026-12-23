@@ -7,9 +7,9 @@
 
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ReadingRecord } from '../../domain/entities/ReadingRecord';
-import { useLocale } from '../i18n/LocaleContext';
-import { useTheme } from '../theme/ThemeContext';
+import { ReadingRecord } from '../../../domain/entities/ReadingRecord';
+import { useLocale } from '../../../shared/i18n/LocaleContext';
+import { useTheme } from '../../../shared/theme/ThemeContext';
 
 interface ReadingCardProps {
   reading: ReadingRecord;

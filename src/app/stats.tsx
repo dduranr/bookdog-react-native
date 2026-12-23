@@ -5,8 +5,7 @@
  * Fin: Renderizar la pantalla StatsScreen.
  */
 
-import React from 'react';
-import { StatsScreen } from '../presentation/screens/StatsScreen';
+import { StatsScreen } from '../features/stats/screens/StatsScreen';
 
 export default function StatsRoute() {
   return <StatsScreen />;

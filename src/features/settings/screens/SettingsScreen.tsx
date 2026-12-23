@@ -10,8 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { File, Paths } from 'expo-file-system';
 import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useLocale } from '../i18n/LocaleContext';
-import { useTheme } from '../theme/ThemeContext';
+import { useLocale } from '../../../shared/i18n/LocaleContext';
+import { useTheme } from '../../../shared/theme/ThemeContext';
 
 /**
  * Renderiza la pantalla de configuración para idioma, tema visual y exportación de respaldo JSON.

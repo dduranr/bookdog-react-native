@@ -5,7 +5,7 @@
  * Fin: Renderizar la pantalla ReadingsListScreen.
  */
 
-import { ReadingsListScreen } from '../presentation/screens/ReadingsListScreen';
+import { ReadingsListScreen } from '../features/readings/screens/ReadingsListScreen';
 
 export default function IndexRoute() {
   return <ReadingsListScreen />;

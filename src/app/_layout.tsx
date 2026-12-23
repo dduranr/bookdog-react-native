@@ -5,11 +5,10 @@
  * Fin: Envolver la aplicación en los contextos globales de Tema, Idioma y Tab Navigation nativa.
  */
 
-import React from 'react';
-import { Tabs } from 'expo-router';
-import { ThemeProvider, useTheme } from '../presentation/theme/ThemeContext';
-import { LocaleProvider, useLocale } from '../presentation/i18n/LocaleContext';
 import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+import { LocaleProvider, useLocale } from '../shared/i18n/LocaleContext';
+import { ThemeProvider, useTheme } from '../shared/theme/ThemeContext';
 
 function TabLayout() {
   const { colors } = useTheme();
@@ -70,5 +69,3 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
-
-
