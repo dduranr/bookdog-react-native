@@ -1,40 +1,47 @@
 /**
- * @file src/presentation/components/ReadingCard.tsx
- * @description Capa de Presentación - Componente de tarjeta para mostrar un registro de lectura.
- * Llamado por: ReadingsListScreen.
- * Fin: Mostrar título, autor, formato, estado y fechas de la lectura con diseño adaptativo.
+ * @file src/features/readings/components/ReadingCard.tsx
+ * @description Capa de Presentación (`features/readings`) - Tarjeta de lectura.
+ * Llamado por: `ReadingsListScreen`.
+ * Fin: Mostrar título, autor, formato, fechas y estado efectivo usando colores del tema.
  */
 
+import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import { getEffectiveStatus } from '@/domain/rules/getEffectiveStatus';
+import { useLocale } from '@/shared/i18n/LocaleContext';
+import { ThemeColors, useTheme } from '@/shared/theme/ThemeContext';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ReadingRecord } from '../../../domain/entities/ReadingRecord';
-import { useLocale } from '../../../shared/i18n/LocaleContext';
-import { useTheme } from '../../../shared/theme/ThemeContext';
 
 interface ReadingCardProps {
   reading: ReadingRecord;
+  today: string;
 }
 
-export const ReadingCard: React.FC<ReadingCardProps> = ({ reading }) => {
+const getStatusBadgeMeta = (status: ReadingStatus, colors: ThemeColors) => {
+  switch (status) {
+    case 'completed':
+      return { ...colors.status.completed, labelKey: 'completed' as const };
+    case 'in_progress':
+      return { ...colors.status.in_progress, labelKey: 'inProgress' as const };
+    case 'abandoned':
+      return { ...colors.status.abandoned, labelKey: 'abandoned' as const };
+    case 'paused':
+      return { ...colors.status.paused, labelKey: 'paused' as const };
+  }
+};
+
+/**
+ * Renderiza la tarjeta de un registro de lectura con su estado efectivo.
+ *
+ * @param props - Lectura de dominio y fecha calendario de referencia (`YYYY-MM-DD`).
+ * @returns Componente de tarjeta.
+ */
+export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today }) => {
   const { colors } = useTheme();
   const { t } = useLocale();
 
-  const getStatusBadgeStyle = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return { bg: '#DEF7EC', text: '#03543F', label: t('completed') };
-      case 'in_progress':
-        return { bg: '#E1EFFE', text: '#1E429F', label: t('inProgress') };
-      case 'abandoned':
-        return { bg: '#FDE8E8', text: '#9B1C1C', label: t('abandoned') };
-      case 'paused':
-        return { bg: '#FEF08A', text: '#713F12', label: t('paused') };
-      default:
-        return { bg: '#F3F4F6', text: '#374151', label: status };
-    }
-  };
-
-  const badge = getStatusBadgeStyle(reading.readingStatus);
+  const effectiveStatus = getEffectiveStatus(reading, today);
+  const badge = getStatusBadgeMeta(effectiveStatus, colors);
 
   return (
     <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
@@ -42,8 +49,8 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({ reading }) => {
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
           {reading.title}
         </Text>
-        <View style={[styles.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[styles.badgeText, { color: badge.text }]}>{badge.label}</Text>
+        <View style={[styles.badge, { backgroundColor: badge.background }]}>
+          <Text style={[styles.badgeText, { color: badge.text }]}>{t(badge.labelKey)}</Text>
         </View>
       </View>
 
@@ -51,7 +58,7 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({ reading }) => {
         {reading.author}
       </Text>
 
-      <View style={styles.footerRow}>
+      <View style={[styles.footerRow, { borderTopColor: colors.border }]}>
         <Text style={[styles.metaText, { color: colors.subText }]}>
           {reading.format === 1 ? t('physical') : t('digital')} • {reading.language.toUpperCase()}
         </Text>
@@ -69,11 +76,6 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
   },
   headerRow: {
     flexDirection: 'row',
@@ -105,7 +107,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.04)',
     paddingTop: 8,
   },
   metaText: {
@@ -116,4 +117,3 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
-

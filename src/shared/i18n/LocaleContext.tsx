@@ -1,48 +1,15 @@
 /**
- * @file src/presentation/i18n/LocaleContext.tsx
- * @description Capa de Presentación - Contexto de internacionalización (Español / Inglés).
- * Llamado por: Expo Router Layout y componentes visuales.
- * Fin: Proveer traducciones y cambio de idioma en toda la aplicación BookDog.
+ * @file src/shared/i18n/LocaleContext.tsx
+ * @description Capa Transversal - Contexto de internacionalización (Inglés por defecto / Español).
+ * Llamado por: `src/app/_layout.tsx` y componentes/pantallas de `src/features/`.
+ * Fin: Proveer traducciones y cambio de idioma sin textos fijos ni referencias de infraestructura.
  */
 
 import React, { createContext, useContext, useState } from 'react';
 
-export type Language = 'es' | 'en';
+export type Language = 'en' | 'es';
 
 const translations = {
-  es: {
-    appName: 'BookDog',
-    readings: 'Lecturas',
-    stats: 'Métricas',
-    settings: 'Configuración',
-    searchPlaceholder: 'Buscar por título o autor...',
-    all: 'Todas',
-    inProgress: 'Leyendo',
-    completed: 'Completado',
-    abandoned: 'Abandonado',
-    paused: 'Pausado',
-    author: 'Autor',
-    started: 'Comenzado',
-    finished: 'Terminado',
-    format: 'Formato',
-    physical: 'Físico',
-    digital: 'Digital',
-    language: 'Idioma',
-    spanish: 'Español',
-    english: 'Inglés',
-    theme: 'Tema',
-    lightTheme: 'Claro',
-    darkTheme: 'Oscuro',
-    exportJson: 'Exportar BD a Descargas (JSON)',
-    shareJson: 'Compartir BD (JSON)',
-    exporting: 'Exportando...',
-    exportSuccess: 'Exportado con éxito',
-    exportError: 'Error al exportar',
-    refresh: 'Actualizar',
-    loading: 'Cargando...',
-    errorLoading: 'No se pudo conectar con la API FastAPI (PostgreSQL). Asegúrate de que el servidor esté encendido.',
-    noReadings: 'No se encontraron registros de lectura.',
-  },
   en: {
     appName: 'BookDog',
     readings: 'Readings',
@@ -66,42 +33,82 @@ const translations = {
     theme: 'Theme',
     lightTheme: 'Light',
     darkTheme: 'Dark',
-    exportJson: 'Export DB to Downloads (JSON)',
-    shareJson: 'Share BD (JSON)',
+    exportJson: 'Share backup (JSON)',
+    shareJson: 'Share backup (JSON)',
     exporting: 'Exporting...',
-    exportSuccess: 'Successfully exported',
+    exportSuccess: 'Exported successfully',
     exportError: 'Export failed',
     refresh: 'Refresh',
     loading: 'Loading...',
-    errorLoading: 'Could not connect to FastAPI API (PostgreSQL). Make sure the server is running.',
+    errorLoading: 'Could not load readings. Check your connection and try again.',
     noReadings: 'No reading records found.',
   },
-};
+  es: {
+    appName: 'BookDog',
+    readings: 'Lecturas',
+    stats: 'Métricas',
+    settings: 'Configuración',
+    searchPlaceholder: 'Buscar por título o autor...',
+    all: 'Todas',
+    inProgress: 'Leyendo',
+    completed: 'Completado',
+    abandoned: 'Abandonado',
+    paused: 'Pausado',
+    author: 'Autor',
+    started: 'Comenzado',
+    finished: 'Terminado',
+    format: 'Formato',
+    physical: 'Físico',
+    digital: 'Digital',
+    language: 'Idioma',
+    spanish: 'Español',
+    english: 'Inglés',
+    theme: 'Tema',
+    lightTheme: 'Claro',
+    darkTheme: 'Oscuro',
+    exportJson: 'Compartir respaldo (JSON)',
+    shareJson: 'Compartir respaldo (JSON)',
+    exporting: 'Exportando...',
+    exportSuccess: 'Exportado con éxito',
+    exportError: 'Error al exportar',
+    refresh: 'Actualizar',
+    loading: 'Cargando...',
+    errorLoading: 'No se pudieron cargar las lecturas. Revisa tu conexión e inténtalo de nuevo.',
+    noReadings: 'No se encontraron registros de lectura.',
+  },
+} as const;
+
+export type TranslationKey = keyof typeof translations['en'];
 
 interface LocaleContextType {
   locale: Language;
   setLocale: (lang: Language) => void;
-  t: (key: keyof typeof translations['es']) => string;
+  t: (key: TranslationKey) => string;
 }
 
 const LocaleContext = createContext<LocaleContextType>({
-  locale: 'es',
+  locale: 'en',
   setLocale: () => {},
-  t: (key) => translations['es'][key] || key,
+  t: (key) => translations.en[key] ?? key,
 });
 
+/**
+ * Proveedor global de idioma con inglés como valor predeterminado.
+ *
+ * @param props - Elementos hijos envueltos por el proveedor.
+ * @returns Contexto de idioma montado.
+ */
 export const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [locale, setLocale] = useState<Language>('es');
+  const [locale, setLocale] = useState<Language>('en');
 
-  const t = (key: keyof typeof translations['es']): string => {
-    return translations[locale][key] || translations['es'][key] || key;
-  };
+  const t = (key: TranslationKey): string => translations[locale][key] ?? translations.en[key] ?? key;
 
-  return (
-    <LocaleContext.Provider value={{ locale, setLocale, t }}>
-      {children}
-    </LocaleContext.Provider>
-  );
+  return <LocaleContext.Provider value={{ locale, setLocale, t }}>{children}</LocaleContext.Provider>;
 };
 
-export const useLocale = () => useContext(LocaleContext);
+/**
+ * Obtiene el contexto de idioma activo.
+ *
+ * @returns Estado y funciones de traducción.
+ */
+export const useLocale = (): LocaleContextType => useContext(LocaleContext);
