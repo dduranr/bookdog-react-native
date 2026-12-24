@@ -5,11 +5,8 @@
  * Fin: Permitir cambiar idioma, alternar tema y exportar datos a JSON.
  */
 
-import { listReadingsUseCase } from '@/di/container';
 import { Ionicons } from '@expo/vector-icons';
-import { File, Paths } from 'expo-file-system';
-import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocale } from '../../../shared/i18n/LocaleContext';
 import { useTheme } from '../../../shared/theme/ThemeContext';
 
@@ -21,34 +18,6 @@ import { useTheme } from '../../../shared/theme/ThemeContext';
 export const SettingsScreen: React.FC = () => {
   const { colors, themeMode, toggleTheme } = useTheme();
   const { locale, setLocale, t } = useLocale();
-  const [exporting, setExporting] = useState<boolean>(false);
-
-  /**
-   * Exporta todas las lecturas actuales a un archivo JSON en almacenamiento local.
-   *
-   * @returns Promesa resuelta al finalizar la exportación.
-   */
-  const handleExportJson = useCallback(async (): Promise<void> => {
-    try {
-      setExporting(true);
-      const readings = await listReadingsUseCase.execute();
-      const jsonString = JSON.stringify(readings, null, 2);
-
-      const fileName = `bookdog_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      const targetDirectory = Paths.document ?? Paths.cache;
-      const backupFile = new File(targetDirectory, fileName);
-
-      backupFile.create({ intermediates: true, overwrite: true });
-      backupFile.write(jsonString);
-
-      Alert.alert(t('exportSuccess'), backupFile.uri);
-    } catch (error) {
-      console.error('Export error:', error);
-      Alert.alert(t('exportError'), 'No se pudo generar el archivo JSON.');
-    } finally {
-      setExporting(false);
-    }
-  }, [t]);
 
   return (
     <ScrollView
@@ -140,21 +109,9 @@ export const SettingsScreen: React.FC = () => {
           style={[
             styles.fullButton,
             { backgroundColor: '#03543F' },
-            exporting && { opacity: 0.6 },
           ]}
-          onPress={() => {
-            void handleExportJson();
-          }}
-          disabled={exporting}
+          onPress={() => {}}
         >
-          {exporting ? (
-            <Text style={styles.fullButtonText}>{t('exporting')}</Text>
-          ) : (
-            <View style={styles.exportButtonContent}>
-              <Ionicons name="share-social" size={18} color="#FFFFFF" />
-              <Text style={styles.fullButtonText}>{t('shareJson')}</Text>
-            </View>
-          )}
         </TouchableOpacity>
       </View>
     </ScrollView>

@@ -1,10 +1,8 @@
 /**
- * @file src/presentation/screens/ReadingsListScreen.tsx
- * @description Capa de Presentación - Pantalla para listar y filtrar lecturas.
- * Llamado por: Expo Router (`src/app/index.tsx`).
- * Fin: Mostrar la lista de lecturas con buscador y filtros. Carga la lista UNA vez (y al refrescar), con
- * cancelación, y filtra en memoria con `filterReadings`: buscar o filtrar no genera peticiones.
- * Nota: pantalla transitoria; se migrará a `features/readings` con su hook `useReadings`.
+ * @file src/features/readings/screens/ReadingsListScreen.tsx
+ * @description Capa de Presentación (`features/readings`) - Pantalla de listado y filtros.
+ * Llamado por: `src/app/index.tsx`.
+ * Fin: Cargar lecturas una vez (y al refrescar) con cancelación, y filtrar en memoria.
  */
 
 import { listReadingsUseCase } from '@/di/container';
@@ -12,6 +10,8 @@ import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
 import { isCancelledError } from '@/domain/errors/RepositoryError';
 import { filterReadings } from '@/domain/rules/filterReadings';
 import { useToday } from '@/shared/hooks/useToday';
+import { useLocale } from '@/shared/i18n/LocaleContext';
+import { useTheme } from '@/shared/theme/ThemeContext';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -23,12 +23,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useLocale } from '../../../shared/i18n/LocaleContext';
-import { useTheme } from '../../../shared/theme/ThemeContext';
 import { ReadingCard } from '../components/ReadingCard';
 
 /**
- * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado y refresco manual.
+ * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado efectivo y refresco manual.
  *
  * @returns Componente de pantalla para listar lecturas.
  */
@@ -56,12 +54,6 @@ export const ReadingsListScreen: React.FC = () => {
     [t],
   );
 
-  /**
-   * Carga la lista de lecturas. Una carga nueva aborta la anterior; las cancelaciones no son errores.
-   *
-   * @param mode - `initial` muestra el indicador de carga; `refresh` usa el del gesto de refrescar.
-   * @returns Promesa resuelta al terminar la carga.
-   */
   const loadReadings = useCallback(async (mode: 'initial' | 'refresh'): Promise<void> => {
     currentLoad.current?.abort();
     const controller = new AbortController();
@@ -116,12 +108,6 @@ export const ReadingsListScreen: React.FC = () => {
       }
     };
   }, []);
-
-
-
-
-
-
 
   const visibleReadings = useMemo(
     () => filterReadings(readings, { status: selectedStatus, query: searchQuery }, today),
@@ -181,7 +167,7 @@ export const ReadingsListScreen: React.FC = () => {
                 <Text
                   style={[
                     styles.filterChipText,
-                    { color: isSelected ? '#FFFFFF' : colors.text },
+                    { color: isSelected ? colors.onPrimary : colors.text },
                   ]}
                 >
                   {item.label}
@@ -204,14 +190,14 @@ export const ReadingsListScreen: React.FC = () => {
             style={[styles.retryButton, { backgroundColor: colors.primary }]}
             onPress={handleRetry}
           >
-            <Text style={styles.retryButtonText}>{t('refresh')}</Text>
+            <Text style={[styles.retryButtonText, { color: colors.onPrimary }]}>{t('refresh')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <FlatList
           data={visibleReadings}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <ReadingCard reading={item} />}
+          renderItem={({ item }) => <ReadingCard reading={item} today={today} />}
           contentContainerStyle={styles.listContent}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
@@ -239,6 +225,6 @@ const styles = StyleSheet.create({
   loadingText: { marginTop: 12, fontSize: 14 },
   errorText: { fontSize: 14, textAlign: 'center', marginBottom: 16, lineHeight: 20 },
   retryButton: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
-  retryButtonText: { color: '#FFFFFF', fontWeight: '600' },
+  retryButtonText: { fontWeight: '600' },
   emptyText: { fontSize: 15 },
 });
