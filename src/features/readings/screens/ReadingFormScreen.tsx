@@ -1,0 +1,301 @@
+/**
+ * @file src/features/readings/screens/ReadingFormScreen.tsx
+ * @description Capa de Presentación (`features/readings`) - Pantalla de creación de lecturas.
+ * Llamado por: `src/app/readings/new.tsx`.
+ * Fin: Capturar, validar y registrar nuevas lecturas con teclado accesible y reinicio al enfocar.
+ */
+
+import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import { useLocale } from '@/shared/i18n/LocaleContext';
+import { useTheme } from '@/shared/theme/ThemeContext';
+import { toastBus } from '@/shared/ui/toastBus';
+import { router, useFocusEffect } from 'expo-router';
+import React, { type ComponentRef, useCallback, useRef } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { AuthorPicker } from '../components/AuthorPicker';
+import { TitleSuggestions } from '../components/TitleSuggestions';
+import { useReadingForm } from '../hooks/useReadingForm';
+
+type ScrollViewRef = ComponentRef<typeof ScrollView>;
+
+const STATUS_OPTIONS: ReadingStatus[] = ['in_progress', 'completed', 'paused', 'abandoned'];
+const FORMAT_OPTIONS: ReadingFormat[] = [1, 2];
+const LANGUAGE_OPTIONS: ReadingLanguage[] = ['en', 'es'];
+
+/**
+ * Pantalla del formulario de alta de lecturas (Fase 3).
+ *
+ * @returns Componente de formulario móvil.
+ */
+export const ReadingFormScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const { t } = useLocale();
+  const scrollViewRef = useRef<ScrollViewRef>(null);
+
+  const {
+    values,
+    loadStatus,
+    submitting,
+    validationCodes,
+    submitErrorKind,
+    confirmNewAuthor,
+    authorsState,
+    similarState,
+    setTitle,
+    setAuthor,
+    setFormat,
+    setLanguage,
+    setStartedOn,
+    setFinishedOn,
+    setReadingStatus,
+    setConfirmNewAuthor,
+    applySuggestedTitle,
+    resetForm,
+    submit,
+  } = useReadingForm();
+
+  useFocusEffect(
+    useCallback(() => {
+      resetForm();
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }, [resetForm]),
+  );
+
+  const handleSave = useCallback(async (): Promise<void> => {
+    const created = await submit();
+    if (created) {
+      const successMessage =
+        t('readingCreated') !== 'readingCreated'
+          ? t('readingCreated')
+          : `Saved "${created.title}"`;
+      toastBus.show(successMessage, 'success');
+      resetForm();
+      router.back();
+    }
+  }, [resetForm, submit, t]);
+
+  const handleFinishedFocus = useCallback((): void => {
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 120);
+  }, []);
+
+  const statusLabel = (status: ReadingStatus): string => {
+    switch (status) {
+      case 'in_progress':
+        return t('inProgress');
+      case 'completed':
+        return t('completed');
+      case 'paused':
+        return t('paused');
+      case 'abandoned':
+        return t('abandoned');
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 64}
+    >
+      <ScrollView
+        ref={scrollViewRef}
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+      >
+        {loadStatus === 'loading' && (
+          <View style={styles.inlineLoader}>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={[styles.helperText, { color: colors.subText }]}>{t('loading')}</Text>
+          </View>
+        )}
+
+        <AuthorPicker
+          value={values.author}
+          filteredAuthors={authorsState.filteredAuthorNames}
+          similarAuthors={authorsState.similarAuthors}
+          confirmNewAuthor={confirmNewAuthor}
+          onChangeText={setAuthor}
+          onSelectAuthor={setAuthor}
+          onConfirmNewAuthor={setConfirmNewAuthor}
+        />
+
+        <Text style={[styles.label, { color: colors.text }]}>{t('title')}</Text>
+        <TextInput
+          style={[
+            styles.input,
+            { backgroundColor: colors.cardBackground, color: colors.text, borderColor: colors.border },
+          ]}
+          value={values.title}
+          onChangeText={setTitle}
+          placeholder={t('titlePlaceholder')}
+          placeholderTextColor={colors.subText}
+        />
+
+        <TitleSuggestions
+          suggestions={similarState.suggestions}
+          duplicateWarning={similarState.duplicateWarning}
+          onUseTitle={applySuggestedTitle}
+        />
+
+        <Text style={[styles.label, { color: colors.text }]}>{t('format')}</Text>
+        <View style={styles.rowWrap}>
+          {FORMAT_OPTIONS.map((fmt) => {
+            const active = values.format === fmt;
+            return (
+              <TouchableOpacity
+                key={fmt}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? colors.primary : colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
+                onPress={() => setFormat(fmt)}
+              >
+                <Text style={{ color: active ? colors.onPrimary : colors.text, fontWeight: '600' }}>
+                  {fmt === 1 ? t('physical') : t('digital')}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <Text style={[styles.label, { color: colors.text }]}>{t('language')}</Text>
+        <View style={styles.rowWrap}>
+          {LANGUAGE_OPTIONS.map((lang) => {
+            const active = values.language === lang;
+            return (
+              <TouchableOpacity
+                key={lang}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? colors.primary : colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
+                onPress={() => setLanguage(lang)}
+              >
+                <Text style={{ color: active ? colors.onPrimary : colors.text, fontWeight: '600' }}>
+                  {lang === 'en' ? t('english') : t('spanish')}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <Text style={[styles.label, { color: colors.text }]}>{t('started')} (YYYY-MM-DD)</Text>
+        <TextInput
+          style={[
+            styles.input,
+            { backgroundColor: colors.cardBackground, color: colors.text, borderColor: colors.border },
+          ]}
+          value={values.startedOn}
+          onChangeText={setStartedOn}
+          placeholder="YYYY-MM-DD"
+          placeholderTextColor={colors.subText}
+        />
+
+        <Text style={[styles.label, { color: colors.text }]}>{t('status')}</Text>
+        <View style={styles.rowWrap}>
+          {STATUS_OPTIONS.map((status) => {
+            const active = values.readingStatus === status;
+            return (
+              <TouchableOpacity
+                key={status}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? colors.primary : colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
+                onPress={() => setReadingStatus(status)}
+              >
+                <Text style={{ color: active ? colors.onPrimary : colors.text, fontWeight: '600' }}>
+                  {statusLabel(status)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {values.readingStatus === 'completed' && (
+          <>
+            <Text style={[styles.label, { color: colors.text }]}>{t('finished')} (YYYY-MM-DD)</Text>
+            <TextInput
+              style={[
+                styles.input,
+                { backgroundColor: colors.cardBackground, color: colors.text, borderColor: colors.border },
+              ]}
+              value={values.finishedOn}
+              onChangeText={setFinishedOn}
+              onFocus={handleFinishedFocus}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={colors.subText}
+            />
+          </>
+        )}
+
+        {validationCodes.length > 0 && (
+          <View style={[styles.errorBox, { backgroundColor: colors.status.abandoned.background, borderColor: colors.border }]}>
+            {validationCodes.map((code) => (
+              <Text key={code} style={[styles.errorText, { color: colors.status.abandoned.text }]}>
+                {code}
+              </Text>
+            ))}
+          </View>
+        )}
+
+        {submitErrorKind && (
+          <View style={[styles.errorBox, { backgroundColor: colors.status.abandoned.background, borderColor: colors.border }]}>
+            <Text style={[styles.errorText, { color: colors.status.abandoned.text }]}>
+              {t('errorSaving')} ({submitErrorKind})
+            </Text>
+          </View>
+        )}
+
+        <TouchableOpacity
+          style={[styles.submitButton, { backgroundColor: colors.primary, opacity: submitting ? 0.7 : 1 }]}
+          onPress={() => void handleSave()}
+          disabled={submitting}
+        >
+          <Text style={[styles.submitText, { color: colors.onPrimary }]}>
+            {submitting ? t('saving') : t('save')}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  scrollView: { flex: 1 },
+  content: { padding: 16, paddingBottom: 160 },
+  inlineLoader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  helperText: { fontSize: 13 },
+  label: { fontSize: 14, fontWeight: '600', marginBottom: 6 },
+  input: { height: 46, borderRadius: 10, paddingHorizontal: 14, borderWidth: 1, fontSize: 15, marginBottom: 14 },
+  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
+  errorBox: { borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 14, gap: 4 },
+  errorText: { fontSize: 13, fontWeight: '500' },
+  submitButton: { height: 48, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginTop: 6 },
+  submitText: { fontSize: 15, fontWeight: '700' },
+});
