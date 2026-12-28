@@ -2,16 +2,19 @@
  * @file src/features/readings/screens/ReadingsListScreen.tsx
  * @description Capa de Presentación (`features/readings`) - Pantalla de listado y filtros.
  * Llamado por: `src/app/index.tsx`.
- * Fin: Cargar lecturas una vez (y al refrescar) con cancelación, y filtrar en memoria.
+ * Fin: Cargar lecturas una vez (y al refrescar / enfocar) con cancelación, y filtrar en memoria.
  */
 
 import { listReadingsUseCase } from '@/di/container';
 import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
 import { isCancelledError } from '@/domain/errors/RepositoryError';
 import { filterReadings } from '@/domain/rules/filterReadings';
+import { ToastBanner } from '@/shared/components/ToastBanner';
 import { useToday } from '@/shared/hooks/useToday';
 import { useLocale } from '@/shared/i18n/LocaleContext';
 import { useTheme } from '@/shared/theme/ThemeContext';
+import { Ionicons } from '@expo/vector-icons';
+import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -42,6 +45,7 @@ export const ReadingsListScreen: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<ReadingStatus | 'all'>('all');
   const currentLoad = useRef<AbortController | null>(null);
+  const hasMountedOnce = useRef<boolean>(false);
 
   const statuses = useMemo<{ key: ReadingStatus | 'all'; label: string }[]>(
     () => [
@@ -108,6 +112,16 @@ export const ReadingsListScreen: React.FC = () => {
       }
     };
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!hasMountedOnce.current) {
+        hasMountedOnce.current = true;
+        return;
+      }
+      void loadReadings('refresh');
+    }, [loadReadings]),
+  );
 
   const visibleReadings = useMemo(
     () => filterReadings(readings, { status: selectedStatus, query: searchQuery }, today),
@@ -209,6 +223,18 @@ export const ReadingsListScreen: React.FC = () => {
           }
         />
       )}
+
+      <ToastBanner />
+
+      <TouchableOpacity
+        style={[styles.fab, { backgroundColor: colors.primary }]}
+        onPress={() => router.push('/readings/new')}
+        accessibilityRole="button"
+        accessibilityLabel={t('createNewReading')}
+        activeOpacity={0.85}
+      >
+        <Ionicons name="add" size={28} color={colors.onPrimary} />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -220,11 +246,26 @@ const styles = StyleSheet.create({
   filtersContainer: { marginBottom: 12, maxHeight: 40 },
   filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, marginRight: 8, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
   filterChipText: { fontSize: 13, fontWeight: '600' },
-  listContent: { paddingBottom: 20 },
+  listContent: { paddingBottom: 96 },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   loadingText: { marginTop: 12, fontSize: 14 },
   errorText: { fontSize: 14, textAlign: 'center', marginBottom: 16, lineHeight: 20 },
   retryButton: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
   retryButtonText: { fontWeight: '600' },
   emptyText: { fontSize: 15 },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
 });

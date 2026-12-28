@@ -56,6 +56,13 @@ function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="readings/new"
+        options={{
+          title: t('createNewReading'),
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
