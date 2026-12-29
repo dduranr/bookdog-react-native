@@ -8,6 +8,7 @@
 
 import { ApiReadingDataSource } from '@/data/data-sources/ApiReadingDataSource';
 import { ReadingRepositoryImpl } from '@/data/repositories/ReadingRepositoryImpl';
+import { ComputeReadingMetricsUseCase } from '@/domain/use-cases/ComputeReadingMetricsUseCase';
 import { CreateReadingUseCase } from '@/domain/use-cases/CreateReadingUseCase';
 import { DeleteReadingUseCase } from '@/domain/use-cases/DeleteReadingUseCase';
 import { ListReadingsUseCase } from '@/domain/use-cases/ListReadingsUseCase';
@@ -21,3 +22,4 @@ export const createReadingUseCase = new CreateReadingUseCase(readingRepository);
 export const updateReadingUseCase = new UpdateReadingUseCase(readingRepository);
 export const deleteReadingUseCase = new DeleteReadingUseCase(readingRepository);
 export const renameAuthorUseCase = new RenameAuthorUseCase(readingRepository);
+export const computeReadingMetricsUseCase = new ComputeReadingMetricsUseCase();
