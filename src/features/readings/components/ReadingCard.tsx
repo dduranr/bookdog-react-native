@@ -2,19 +2,21 @@
  * @file src/features/readings/components/ReadingCard.tsx
  * @description Capa de Presentación (`features/readings`) - Tarjeta de lectura.
  * Llamado por: `ReadingsListScreen`.
- * Fin: Mostrar título, autor, formato, fechas y estado efectivo usando colores del tema.
+ * Fin: Mostrar título, autor, formato, fechas, estado efectivo y acceso a edición.
  */
 
 import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
 import { getEffectiveStatus } from '@/domain/rules/getEffectiveStatus';
 import { useLocale } from '@/shared/i18n/LocaleContext';
 import { ThemeColors, useTheme } from '@/shared/theme/ThemeContext';
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface ReadingCardProps {
   reading: ReadingRecord;
   today: string;
+  onPress?: (reading: ReadingRecord) => void;
 }
 
 const getStatusBadgeMeta = (status: ReadingStatus, colors: ThemeColors) => {
@@ -31,19 +33,19 @@ const getStatusBadgeMeta = (status: ReadingStatus, colors: ThemeColors) => {
 };
 
 /**
- * Renderiza la tarjeta de un registro de lectura con su estado efectivo.
+ * Renderiza la tarjeta de un registro de lectura con su estado efectivo y acción de edición.
  *
- * @param props - Lectura de dominio y fecha calendario de referencia (`YYYY-MM-DD`).
+ * @param props - Lectura de dominio, fecha calendario (`YYYY-MM-DD`) y callback opcional al pulsar.
  * @returns Componente de tarjeta.
  */
-export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today }) => {
+export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today, onPress }) => {
   const { colors } = useTheme();
   const { t } = useLocale();
 
   const effectiveStatus = getEffectiveStatus(reading, today);
   const badge = getStatusBadgeMeta(effectiveStatus, colors);
 
-  return (
+  const content = (
     <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
       <View style={styles.headerRow}>
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
@@ -62,11 +64,28 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today }) => {
         <Text style={[styles.metaText, { color: colors.subText }]}>
           {reading.format === 1 ? t('physical') : t('digital')} • {reading.language.toUpperCase()}
         </Text>
-        <Text style={[styles.dateText, { color: colors.subText }]}>
-          {t('started')}: {reading.startedOn}
-        </Text>
+        <View style={styles.footerRight}>
+          <Text style={[styles.dateText, { color: colors.subText }]}>
+            {t('started')}: {reading.startedOn}
+          </Text>
+          {onPress && (
+            <Ionicons name="chevron-forward" size={16} color={colors.subText} />
+          )}
+        </View>
       </View>
     </View>
+  );
+
+  if (!onPress) return content;
+
+  return (
+    <TouchableOpacity
+      onPress={() => onPress(reading)}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+    >
+      {content}
+    </TouchableOpacity>
   );
 };
 
@@ -108,6 +127,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderTopWidth: 1,
     paddingTop: 8,
+  },
+  footerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   metaText: {
     fontSize: 12,

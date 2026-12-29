@@ -74,7 +74,7 @@ export class ApiReadingDataSource implements ReadingDataSource {
    */
   async updateReading(id: string, payload: ReadingUpdatePayload): Promise<ReadingDto> {
     const data = await httpRequest(`${this.baseUrl}/readings/${encodeURIComponent(id)}`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: payload,
     });
     return parseReadingDto(data);
