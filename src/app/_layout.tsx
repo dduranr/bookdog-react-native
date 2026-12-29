@@ -59,8 +59,15 @@ function TabLayout() {
       <Tabs.Screen
         name="readings/new"
         options={{
-          title: t('createNewReading'),
           href: null,
+          title: t('createNewReading'),
+        }}
+      />
+      <Tabs.Screen
+        name="readings/[id]/edit"
+        options={{
+          href: null,
+          title: t('editReading'),
         }}
       />
     </Tabs>

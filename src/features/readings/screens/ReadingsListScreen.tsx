@@ -2,7 +2,7 @@
  * @file src/features/readings/screens/ReadingsListScreen.tsx
  * @description Capa de Presentación (`features/readings`) - Pantalla de listado y filtros.
  * Llamado por: `src/app/index.tsx`.
- * Fin: Cargar lecturas una vez (y al refrescar / enfocar) con cancelación, y filtrar en memoria.
+ * Fin: Cargar lecturas, filtrar, navegar a alta/edición y mostrar toast.
  */
 
 import { listReadingsUseCase } from '@/di/container';
@@ -29,7 +29,7 @@ import {
 import { ReadingCard } from '../components/ReadingCard';
 
 /**
- * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado efectivo y refresco manual.
+ * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado efectivo y navegación a alta/edición.
  *
  * @returns Componente de pantalla para listar lecturas.
  */
@@ -144,6 +144,13 @@ export const ReadingsListScreen: React.FC = () => {
     void loadReadings('refresh');
   }, [loadReadings]);
 
+  const handleEditReading = useCallback((reading: ReadingRecord): void => {
+    router.push({
+      pathname: '/readings/[id]/edit',
+      params: { id: reading.id },
+    });
+  }, []);
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.searchContainer}>
@@ -211,7 +218,9 @@ export const ReadingsListScreen: React.FC = () => {
         <FlatList
           data={visibleReadings}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <ReadingCard reading={item} today={today} />}
+          renderItem={({ item }) => (
+            <ReadingCard reading={item} today={today} onPress={handleEditReading} />
+          )}
           contentContainerStyle={styles.listContent}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />

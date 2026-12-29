@@ -1,18 +1,23 @@
 /**
  * @file src/features/readings/hooks/useReadingForm.ts
- * @description Capa de Presentación (`features/readings`) - Hook del formulario de alta.
+ * @description Capa de Presentación (`features/readings`) - Hook compartido para alta y edición de lecturas.
  * Llamado por: `ReadingFormScreen`.
- * Fin: Cargar lecturas una vez, gestionar estado del formulario, validar, reiniciar y crear lecturas.
+ * Fin: Cargar lecturas, precargar el registro en modo edición, gestionar estado, validar, reiniciar y guardar (`create` | `update`).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createReadingUseCase, listReadingsUseCase } from '@/di/container';
+import {
+  createReadingUseCase,
+  listReadingsUseCase,
+  updateReadingUseCase,
+} from '@/di/container';
 import {
   NewReading,
   ReadingFormat,
   ReadingLanguage,
   ReadingRecord,
   ReadingStatus,
+  ReadingUpdate,
 } from '@/domain/entities/ReadingRecord';
 import { isCancelledError, RepositoryError } from '@/domain/errors/RepositoryError';
 import { ReadingValidationError } from '@/domain/errors/ReadingValidationError';
@@ -20,7 +25,13 @@ import { ReadingValidationCode } from '@/domain/rules/validateReading';
 import { useAuthors, UseAuthorsResult } from './useAuthors';
 import { useSimilarReadings, UseSimilarReadingsResult } from './useSimilarReadings';
 
+export type ReadingFormMode = 'create' | 'edit';
 export type LoadStatus = 'loading' | 'ready' | 'error';
+
+export interface UseReadingFormOptions {
+  mode: ReadingFormMode;
+  readingId?: string;
+}
 
 export interface ReadingFormValues {
   title: string;
@@ -50,6 +61,16 @@ const createInitialValues = (): ReadingFormValues => ({
   readingStatus: 'in_progress',
 });
 
+const valuesFromRecord = (record: ReadingRecord): ReadingFormValues => ({
+  title: record.title,
+  author: record.author,
+  format: record.format,
+  language: record.language,
+  startedOn: record.startedOn,
+  finishedOn: record.finishedOn ?? '',
+  readingStatus: record.readingStatus,
+});
+
 export interface UseReadingFormResult {
   values: ReadingFormValues;
   loadStatus: LoadStatus;
@@ -73,12 +94,14 @@ export interface UseReadingFormResult {
 }
 
 /**
- * Orquesta la carga inicial cancelable, sugerencias en memoria, reinicio y creación de una lectura.
+ * Orquesta la carga inicial cancelable, precarga en modo edición, sugerencias en memoria y guardado.
  *
+ * @param options - Modo (`create` | `edit`) y, en edición, `readingId`.
  * @returns Estado, setters, reinicio y acción de envío del formulario.
  */
-export const useReadingForm = (): UseReadingFormResult => {
+export const useReadingForm = ({ mode, readingId }: UseReadingFormOptions): UseReadingFormResult => {
   const [readings, setReadings] = useState<ReadingRecord[]>([]);
+  const [editingRecord, setEditingRecord] = useState<ReadingRecord | null>(null);
   const [loadStatus, setLoadStatus] = useState<LoadStatus>('loading');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [validationCodes, setValidationCodes] = useState<ReadingValidationCode[]>([]);
@@ -98,6 +121,23 @@ export const useReadingForm = (): UseReadingFormResult => {
         const data = await listReadingsUseCase.execute({ signal: controller.signal });
         if (controller.signal.aborted) return;
         setReadings(data);
+        setValidationCodes([]);
+        setSubmitErrorKind(null);
+        setConfirmNewAuthor(false);
+
+        if (mode === 'edit') {
+          const target = data.find((item) => item.id === readingId) ?? null;
+          if (!target) {
+            setEditingRecord(null);
+            setLoadStatus('error');
+            return;
+          }
+          setEditingRecord(target);
+          setValues(valuesFromRecord(target));
+        } else {
+          setEditingRecord(null);
+          setValues(createInitialValues());
+        }
         setLoadStatus('ready');
       } catch (error) {
         if (isCancelledError(error) || controller.signal.aborted) return;
@@ -113,7 +153,7 @@ export const useReadingForm = (): UseReadingFormResult => {
         abortRef.current = null;
       }
     };
-  }, []);
+  }, [mode, readingId]);
 
   const authorsState = useAuthors(readings, values.author);
   const similarState = useSimilarReadings(readings, values.author, values.title, values.startedOn);
@@ -167,8 +207,12 @@ export const useReadingForm = (): UseReadingFormResult => {
     setValidationCodes([]);
     setSubmitErrorKind(null);
     setConfirmNewAuthor(false);
-    setValues(createInitialValues());
-  }, []);
+    if (mode === 'edit' && editingRecord) {
+      setValues(valuesFromRecord(editingRecord));
+    } else {
+      setValues(createInitialValues());
+    }
+  }, [editingRecord, mode]);
 
   const submit = useCallback(async (): Promise<ReadingRecord | null> => {
     setValidationCodes([]);
@@ -183,19 +227,40 @@ export const useReadingForm = (): UseReadingFormResult => {
       return null;
     }
 
-    const payload: NewReading = {
-      title: values.title,
-      author: values.author,
-      format: values.format,
-      language: values.language,
-      startedOn: values.startedOn.trim(),
-      finishedOn: values.readingStatus === 'completed' ? values.finishedOn.trim() || null : null,
-      reviewedOn: null,
-      readingStatus: values.readingStatus,
-    };
+    const finishedOnValue = values.readingStatus === 'completed' ? values.finishedOn.trim() || null : null;
 
     setSubmitting(true);
     try {
+      if (mode === 'edit') {
+        if (!readingId) {
+          setSubmitErrorKind('not_found');
+          return null;
+        }
+        const patch: ReadingUpdate = {
+          title: values.title,
+          author: values.author,
+          format: values.format,
+          language: values.language,
+          startedOn: values.startedOn.trim(),
+          finishedOn: finishedOnValue,
+          readingStatus: values.readingStatus,
+        };
+        const updated = await updateReadingUseCase.execute(readingId, patch);
+        setEditingRecord(updated);
+        setReadings((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+        return updated;
+      }
+
+      const payload: NewReading = {
+        title: values.title,
+        author: values.author,
+        format: values.format,
+        language: values.language,
+        startedOn: values.startedOn.trim(),
+        finishedOn: finishedOnValue,
+        reviewedOn: null,
+        readingStatus: values.readingStatus,
+      };
       const created = await createReadingUseCase.execute(payload);
       setReadings((prev) => [created, ...prev]);
       return created;
@@ -211,7 +276,14 @@ export const useReadingForm = (): UseReadingFormResult => {
     } finally {
       setSubmitting(false);
     }
-  }, [authorsState.authors, authorsState.similarAuthors.length, confirmNewAuthor, values]);
+  }, [
+    authorsState.authors,
+    authorsState.similarAuthors.length,
+    confirmNewAuthor,
+    mode,
+    readingId,
+    values,
+  ]);
 
   return {
     values,

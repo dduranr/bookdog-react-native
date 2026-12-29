@@ -57,7 +57,9 @@ const translations = {
     saving: 'Saving...',
     errorSaving: 'Could not save reading',
     createNewReading: 'New reading',
-    readingCreated: 'Reading created'
+    readingCreated: 'Reading created',
+    readingUpdated: 'Reading updated',
+    editReading: 'Edit reading',
   },
   es: {
     appName: 'BookDog',
@@ -106,7 +108,9 @@ const translations = {
     saving: 'Guardando...',
     errorSaving: 'No se pudo guardar la lectura',
     createNewReading: 'Nueva lectura',
-    readingCreated: 'Lectura creada'
+    readingCreated: 'Lectura creada',
+    readingUpdated: 'Lectura actualizada',
+    editReading: 'Editar lectura',
   },
 } as const;
 

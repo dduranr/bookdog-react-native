@@ -1,8 +1,8 @@
 /**
  * @file src/features/readings/screens/ReadingFormScreen.tsx
- * @description Capa de Presentación (`features/readings`) - Pantalla de creación de lecturas.
- * Llamado por: `src/app/readings/new.tsx`.
- * Fin: Capturar, validar y registrar nuevas lecturas con teclado accesible y reinicio al enfocar.
+ * @description Capa de Presentación (`features/readings`) - Pantalla compartida para crear y editar lecturas.
+ * Llamado por: `src/app/readings/new.tsx` y `src/app/readings/[id]/edit.tsx`.
+ * Fin: Capturar, validar y guardar lecturas en modo `create` o `edit` con teclado accesible y toast.
  */
 
 import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { AuthorPicker } from '../components/AuthorPicker';
 import { TitleSuggestions } from '../components/TitleSuggestions';
-import { useReadingForm } from '../hooks/useReadingForm';
+import { ReadingFormMode, useReadingForm } from '../hooks/useReadingForm';
 
 type ScrollViewRef = ComponentRef<typeof ScrollView>;
 
@@ -32,12 +32,18 @@ const STATUS_OPTIONS: ReadingStatus[] = ['in_progress', 'completed', 'paused', '
 const FORMAT_OPTIONS: ReadingFormat[] = [1, 2];
 const LANGUAGE_OPTIONS: ReadingLanguage[] = ['en', 'es'];
 
+export interface ReadingFormScreenProps {
+  mode: ReadingFormMode;
+  readingId?: string;
+}
+
 /**
- * Pantalla del formulario de alta de lecturas (Fase 3).
+ * Pantalla compartida de formulario de lecturas para alta (`create`) y edición (`edit`).
  *
+ * @param props - Modo del formulario e identificador opcional cuando se edita.
  * @returns Componente de formulario móvil.
  */
-export const ReadingFormScreen: React.FC = () => {
+export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, readingId }) => {
   const { colors } = useTheme();
   const { t } = useLocale();
   const scrollViewRef = useRef<ScrollViewRef>(null);
@@ -62,27 +68,30 @@ export const ReadingFormScreen: React.FC = () => {
     applySuggestedTitle,
     resetForm,
     submit,
-  } = useReadingForm();
+  } = useReadingForm({ mode, readingId });
 
   useFocusEffect(
     useCallback(() => {
-      resetForm();
+      if (mode === 'create') {
+        resetForm();
+      }
       scrollViewRef.current?.scrollTo({ y: 0, animated: false });
-    }, [resetForm]),
+    }, [mode, resetForm]),
   );
 
   const handleSave = useCallback(async (): Promise<void> => {
-    const created = await submit();
-    if (created) {
-      const successMessage =
-        t('readingCreated') !== 'readingCreated'
-          ? t('readingCreated')
-          : `Saved "${created.title}"`;
+    const saved = await submit();
+    if (saved) {
+      const key = mode === 'edit' ? 'readingUpdated' : 'readingCreated';
+      const fallback = mode === 'edit' ? `Updated "${saved.title}"` : `Saved "${saved.title}"`;
+      const successMessage = t(key) !== key ? t(key) : fallback;
       toastBus.show(successMessage, 'success');
-      resetForm();
+      if (mode === 'create') {
+        resetForm();
+      }
       router.back();
     }
-  }, [resetForm, submit, t]);
+  }, [mode, resetForm, submit, t]);
 
   const handleFinishedFocus = useCallback((): void => {
     setTimeout(() => {
@@ -120,6 +129,14 @@ export const ReadingFormScreen: React.FC = () => {
           <View style={styles.inlineLoader}>
             <ActivityIndicator size="small" color={colors.primary} />
             <Text style={[styles.helperText, { color: colors.subText }]}>{t('loading')}</Text>
+          </View>
+        )}
+
+        {mode === 'edit' && loadStatus === 'error' && (
+          <View style={[styles.errorBox, { backgroundColor: colors.status.abandoned.background, borderColor: colors.border }]}>
+            <Text style={[styles.errorText, { color: colors.status.abandoned.text }]}>
+              {t('errorLoading')}
+            </Text>
           </View>
         )}
 
@@ -273,7 +290,7 @@ export const ReadingFormScreen: React.FC = () => {
         <TouchableOpacity
           style={[styles.submitButton, { backgroundColor: colors.primary, opacity: submitting ? 0.7 : 1 }]}
           onPress={() => void handleSave()}
-          disabled={submitting}
+          disabled={submitting || (mode === 'edit' && loadStatus !== 'ready')}
         >
           <Text style={[styles.submitText, { color: colors.onPrimary }]}>
             {submitting ? t('saving') : t('save')}
