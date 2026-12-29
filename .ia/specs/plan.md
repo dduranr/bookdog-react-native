@@ -37,7 +37,7 @@
 * **Archivos:** el archivo se llama igual que lo que exporta.
   * `PascalCase` para clases, interfaces, tipos y componentes React: `ReadingRecord.ts`, `ListReadingsUseCase.ts`, `ReadingRepositoryImpl.ts`, `ReadingCard.tsx`, `ThemeContext.tsx`.
   * `camelCase` para funciones y hooks: `normalizeText.ts`, `getEffectiveStatus.ts`, `readingMapper.ts`, `useReadings.ts`, `container.ts` (exporta instancias).
-  * Excepciones: los archivos de `src/app/` (`_layout.tsx`, `index.tsx`, `stats.tsx`…), porque Expo Router los convierte en rutas, y los archivos de configuración.
+  * Excepciones: los archivos de `src/app/` (`_layout.tsx`, `index.tsx`, `stats.tsx`, `settings.tsx`, `readings/new.tsx`, `readings/[id]/edit.tsx`), porque Expo Router los convierte en rutas, y los archivos de configuración.
   * Pruebas: archivo en la **misma carpeta** que el código que prueba, con sufijo `.test` (`domain/rules/normalizeText.test.ts`, `domain/use-cases/readingUseCases.test.ts`, `data/mappers/readingMapper.test.ts`, `data/repositories/ReadingRepositoryImpl.test.ts`, `data/data-sources/httpClient.test.ts`). Nunca dentro de `src/app/`.
 
 ### 1.3 Entorno y Gestor de Paquetes
@@ -92,108 +92,112 @@ El JSON histórico ya fue normalizado por el ETL del backend y sus registros (co
 
 ## 3. Estructura de Carpetas y Reglas de Dependencia
 
-### 3.1 Estructura Objetivo (React Native + Expo + Clean Architecture)
-
-> **Estado actual vs. futuro:** El árbol inferior representa la **estructura objetivo completa** al finalizar todas las fases. Los archivos correspondientes a las Fases 3 a 8 (marcados con `[futuro]`) **aún no existen** en el repositorio y se irán incorporando secuencialmente conforme avance el plan.
+### 3.1 Estructura Actual del Repositorio (React Native + Expo + Clean Architecture)
 
 ```text
 BookDog/
+├── assets/
+│   ├── images/
+│   ├── placeholders/
+│   └── expo.icon/
 ├── docs/
-│   ├── architecture.md              # [futuro]
-│   ├── data-contracts.md            # [futuro]
-│   └── flows.mermaid.md             # [futuro]
-├── assets/                          # recursos estáticos (raíz: los referencia app.json y Metro)
-│   ├── expo.icon/ ...               # recursos por defecto de Expo
-│   └── images/ ...                  # recursos por defecto de Expo
 ├── src/
 │   ├── app/                         # SOLO rutas de Expo Router
 │   │   ├── _layout.tsx
 │   │   ├── index.tsx
-│   │   ├── form.tsx                 # [futuro - Fase 3/4]
 │   │   ├── stats.tsx
 │   │   ├── settings.tsx
-│   │   ├── authors.tsx              # [futuro - Fase 4]
-│   │   ├── backup.tsx               # [futuro - Fase 7]
-│   │   └── sync.tsx                 # [futuro - Fase 8]
+│   │   └── readings/
+│   │       ├── new.tsx
+│   │       └── [id]/
+│   │           └── edit.tsx
 │   ├── di/
 │   │   └── container.ts             # único lugar con `new ...Impl()`
 │   ├── domain/
 │   │   ├── entities/
 │   │   │   └── ReadingRecord.ts     # incluye NewReading y ReadingUpdate
 │   │   ├── errors/
-│   │   │   ├── RepositoryError.ts   # errores tipados: red, tiempo agotado, no encontrado...
+│   │   │   ├── RepositoryError.ts
 │   │   │   └── ReadingValidationError.ts
 │   │   ├── repositories/
-│   │   │   ├── ReadingRepository.ts
-│   │   │   ├── BackupRepository.ts  # [futuro - Fase 7]
-│   │   │   └── SyncRepository.ts    # [futuro - Fase 8]
-│   │   ├── rules/                   # funciones puras de negocio
-│   │   │   ├── normalizeText.ts
-│   │   │   ├── getEffectiveStatus.ts
-│   │   │   ├── getAbandonmentAlert.ts
-│   │   │   ├── filterReadings.ts
-│   │   │   ├── findSimilarReadings.ts
+│   │   │   └── ReadingRepository.ts
+│   │   ├── rules/                   # funciones puras + pruebas *.test.ts
+│   │   │   ├── abandonmentThresholds.ts
 │   │   │   ├── authorMatchKey.ts
-│   │   │   ├── listAuthors.ts
-│   │   │   ├── findSimilarAuthors.ts
+│   │   │   ├── authorMatchKey.test.ts
 │   │   │   ├── authorWords.ts
-│   │   │   ├── searchAuthors.ts
-│   │   │   ├── validateReading.ts
 │   │   │   ├── cleanText.ts
-│   │   │   ├── isCalendarDate.ts
 │   │   │   ├── daysBetween.ts
-│   │   │   └── abandonmentThresholds.ts
+│   │   │   ├── filterReadings.ts
+│   │   │   ├── filterReadings.test.ts
+│   │   │   ├── findSimilarAuthors.ts
+│   │   │   ├── findSimilarReadings.ts
+│   │   │   ├── getAbandonmentAlert.ts
+│   │   │   ├── getAbandonmentAlert.test.ts
+│   │   │   ├── getEffectiveStatus.ts
+│   │   │   ├── isCalendarDate.ts
+│   │   │   ├── listAuthors.ts
+│   │   │   ├── listAuthors.test.ts
+│   │   │   ├── normalizeText.ts
+│   │   │   ├── normalizeText.test.ts
+│   │   │   ├── searchAuthors.ts
+│   │   │   └── validateReading.ts
 │   │   └── use-cases/
-│   │       ├── ListReadingsUseCase.ts
 │   │       ├── CreateReadingUseCase.ts
-│   │       ├── UpdateReadingUseCase.ts
 │   │       ├── DeleteReadingUseCase.ts
+│   │       ├── ListReadingsUseCase.ts
 │   │       ├── RenameAuthorUseCase.ts
-│   │       ├── ExportReadingsJsonUseCase.ts   # [futuro - Fase 7]
-│   │       ├── ComputeReadingMetricsUseCase.ts # [futuro - Fase 6]
-│   │       └── SyncReadingsUseCase.ts          # [futuro - Fase 8]
+│   │       ├── UpdateReadingUseCase.ts
+│   │       └── readingUseCases.test.ts
 │   ├── data/
 │   │   ├── data-sources/
-│   │   │   ├── ReadingDataSource.ts
 │   │   │   ├── ApiReadingDataSource.ts
-│   │   │   ├── SqliteReadingDataSource.ts      # [futuro - Fase 7]
-│   │   │   ├── RemoteSyncDataSource.ts         # [futuro - Fase 8]
-│   │   │   ├── JsonFileDataSource.ts           # [futuro - Fase 7]
-│   │   │   ├── sqliteDatabase.ts               # [futuro - Fase 7]
-│   │   │   └── httpClient.ts
+│   │   │   ├── ReadingDataSource.ts
+│   │   │   ├── httpClient.ts
+│   │   │   └── httpClient.test.ts
 │   │   ├── dtos/
-│   │   │   ├── ReadingDto.ts
-│   │   │   ├── SyncDto.ts                      # [futuro - Fase 8]
-│   │   │   └── BackupFileDto.ts                # [futuro - Fase 7]
+│   │   │   └── ReadingDto.ts
 │   │   ├── mappers/
-│   │   │   └── readingMapper.ts
+│   │   │   ├── readingMapper.ts
+│   │   │   └── readingMapper.test.ts
 │   │   └── repositories/
 │   │       ├── ReadingRepositoryImpl.ts
-│   │       ├── BackupRepositoryImpl.ts         # [futuro - Fase 7]
-│   │       └── SyncRepositoryImpl.ts           # [futuro - Fase 8]
+│   │       └── ReadingRepositoryImpl.test.ts
 │   ├── features/
 │   │   ├── readings/
-│   │   │   ├── components/          # ReadingCard (actual); AuthorPicker, TitleSuggestions, AbandonmentAlertBadge [futuro]
-│   │   │   ├── hooks/               # useReadings, useReadingForm, useAuthors, useSimilarReadings [futuro]
-│   │   │   └── screens/             # ReadingsListScreen (actual); ReadingFormScreen, AuthorsScreen [futuro]
-│   │   ├── stats/
-│   │   │   ├── hooks/               # useReadingMetrics [futuro]
-│   │   │   └── screens/             # StatsScreen
-│   │   ├── settings/
-│   │   │   └── screens/             # SettingsScreen
-│   │   ├── import-export/           # [futuro - Fase 7]
+│   │   │   ├── components/
+│   │   │   │   ├── AuthorPicker.tsx
+│   │   │   │   ├── ReadingCard.tsx
+│   │   │   │   └── TitleSuggestions.tsx
 │   │   │   ├── hooks/
-│   │   │   └── screens/             # BackupScreen
-│   │   └── sync/                    # [futuro - Fase 8]
-│   │       ├── hooks/
-│   │       └── screens/             # SyncScreen
+│   │   │   │   ├── useAuthors.ts
+│   │   │   │   ├── useReadingForm.ts
+│   │   │   │   └── useSimilarReadings.ts
+│   │   │   └── screens/
+│   │   │       ├── ReadingFormScreen.tsx
+│   │   │       └── ReadingsListScreen.tsx
+│   │   ├── settings/
+│   │   │   └── screens/
+│   │   │       └── SettingsScreen.tsx
+│   │   └── stats/
+│   │       └── screens/
+│   │           └── StatsScreen.tsx
 │   └── shared/
-│       ├── theme/                   # ThemeContext (incluye colores de estado)
-│       ├── hooks/                   # useToday
-│       └── i18n/                    # LocaleContext
+│       ├── components/
+│       │   └── ToastBanner.tsx
+│       ├── hooks/
+│       │   └── useToday.ts
+│       ├── i18n/
+│       │   └── LocaleContext.tsx
+│       ├── theme/
+│       │   └── ThemeContext.tsx
+│       └── ui/
+│           └── toastBus.ts
 ├── package.json
 └── tsconfig.json
 ```
+
+Los módulos de fases posteriores (`authors.tsx`, `backup.tsx`, `sync.tsx`, `BackupRepository`, `SyncRepository`, `SqliteReadingDataSource`, `ExportReadingsJsonUseCase`, `ComputeReadingMetricsUseCase`, `SyncReadingsUseCase`, `AuthorsScreen`, `BackupScreen`, `SyncScreen`) se incorporarán en sus respectivas fases.
 
 El backend FastAPI vive en un **repositorio separado**, ajeno a este proyecto. La app solo depende de su contrato HTTP (secciones 5.3, 5.6 y 5.9).
 
@@ -234,9 +238,9 @@ En la fase 7 el cambio a SQLite consiste en sustituir el datasource por `new Sql
 2. **Fase 2 — Módulo de Lectura y Visualización con Filtros:**
    * `ListReadingsUseCase`, regla pura `filterReadings`, `ReadingsListScreen` y `ReadingCard` (estado efectivo y colores del tema).
    * Búsqueda por título/autor y filtros por estado (`all`, `in_progress`, `completed`, `paused`, `abandoned`) ejecutados en memoria sin peticiones por tecla.
-3. **Fase 3 — Creación de Nuevos Registros:** `ReadingFormScreen` con `AuthorPicker` y `TitleSuggestions` con *debounce*, e integración `POST` hacia FastAPI.
-4. **Fase 4 — Actualización y Edición de Registros:** edición mediante `PUT`/`PATCH` hacia FastAPI y pantalla `AuthorsScreen` con `RenameAuthorUseCase`.
-5. **Fase 5 — Eliminación de Registros:** eliminación lógica mediante FastAPI con confirmación visual previa (*Alert*).
+3. **Fase 3 — Creación de Nuevos Registros:** Ruta `src/app/readings/new.tsx` con `ReadingFormScreen` (`mode: 'create'`), `useReadingForm`, `AuthorPicker`, `TitleSuggestions` con *debounce*, notificaciones con `toastBus.ts` / `ToastBanner.tsx` e integración `POST` hacia FastAPI.
+4. **Fase 4 — Actualización y Edición de Registros:** Ruta dinámica `src/app/readings/[id]/edit.tsx` reutilizando `ReadingFormScreen` y `useReadingForm` (`mode: 'edit'`) mediante `PATCH` hacia FastAPI (`/api/v1/readings/{reading_id}` y `/api/v1/readings/{reading_id}/status`; el backend no expone `PUT`). La gestión de autores (`AuthorsScreen` / `RenameAuthorUseCase`) queda pendiente de pantalla y ruta propia.
+5. **Fase 5 — Eliminación de Registros:** Eliminación mediante FastAPI (`DeleteReadingUseCase`) con confirmación previa, ejecutada exclusivamente dentro de la vista completa/detalle de lectura (sin acción de borrado directo en `ReadingsListScreen.tsx`).
 6. **Fase 6 — Reglas de Abandono y Métricas:** `AbandonmentAlertBadge` con acciones de la regla 2.4, `ComputeReadingMetricsUseCase` y `StatsScreen` con gráficas.
 7. **Fase 7 — Persistencia Local (SQLite) y Exportación:** `expo-sqlite` con migraciones (`PRAGMA user_version`), `SqliteReadingDataSource`, `ExportReadingsJsonUseCase` y `BackupScreen` con `expo-sharing`.
 8. **Fase 8 — Sincronización Manual Local-First con FastAPI + PostgreSQL (Neon):** API protegida por HTTPS y `expo-secure-store`, `SyncReadingsUseCase` y `SyncScreen` con *Last-Write-Wins* (empate: gana el servidor).
@@ -274,14 +278,14 @@ export type ReadingUpdate = Partial<NewReading>;
 ### 5.2 Contratos de Repositorio (`domain/repositories/`)
 
 * `ReadingRepository`: `getReadings`, `getReadingById`, `createReading`, `updateReading`, `deleteReading`, `renameAuthor`.
-* `BackupRepository` (*Fase 7*): `shareBackup(readings: ReadingRecord[]): Promise<void>`.
-* `SyncRepository` (*Fase 8*): `hasApiKey()`, `saveApiKey(apiKey)`, `sync()`.
+* `BackupRepository`: `shareBackup(readings: ReadingRecord[]): Promise<void>`.
+* `SyncRepository`: `hasApiKey()`, `saveApiKey(apiKey)`, `sync()`.
 
 ### 5.3 DTO de Datos (`ReadingDto`, solo en `data/`)
 
 Mantiene los campos `snake_case` (`id`, `title`, `author`, `format`, `language`, `started_on`, `finished_on`, `reviewed_on`, `reading_status`, `created_at`, `updated_at`, `owner_id`, `is_deleted`, `sync_status?`). La validación y conversión viven exclusivamente en `data/mappers/readingMapper.ts`.
 
-### 5.4 Sincronización (`SyncPayload` / `SyncResponse`, Fase 8)
+### 5.4 Sincronización (`SyncPayload` / `SyncResponse`)
 
 Contrato HTTP/JSON en `snake_case`: el cliente envía `last_synced_at` y `changes`; el servidor responde `synced_at`, `server_changes` y `resolved_count`. En empate de `updated_at` gana el servidor.
 
@@ -323,6 +327,6 @@ flowchart LR
 
 ### 7.3 Verificaciones Técnicas Pendientes
 
-* APIs vigentes de `expo-sharing` y `expo-file-system` en SDK 58 (Fase 7).
+* APIs vigentes de `expo-sharing` y `expo-file-system` en SDK 58.
 * Configuración de `app.config.ts` y `expo-build-properties` (`usesCleartextTraffic` solo en `APP_VARIANT=development`) cuando se generen compilaciones nativas.
 * Confirmar que `normalize` y las propiedades Unicode `\p{L}`, `\p{M}` funcionan en Hermes tanto en Android 10 como en Android 16.

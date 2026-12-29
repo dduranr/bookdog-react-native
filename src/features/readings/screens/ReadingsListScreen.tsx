@@ -19,6 +19,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -249,7 +250,18 @@ export const ReadingsListScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
+  container: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    width: '100%',
+    ...(Platform.OS === 'web'
+      ? {
+          maxWidth: '90%',
+          alignSelf: 'center',
+        }
+      : {}),
+  },
   searchContainer: { marginBottom: 10 },
   searchInput: { height: 46, borderRadius: 10, paddingHorizontal: 16, fontSize: 15, borderWidth: 1 },
   filtersContainer: { marginBottom: 12, maxHeight: 40 },

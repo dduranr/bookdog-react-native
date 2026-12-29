@@ -66,6 +66,8 @@ const translations = {
     deleting: 'Deleting...',
     delete: 'Delete',
     cancel: 'Cancel',
+    abandonmentWarning: '60+ days open',
+    autoAbandonedAlert: '90+ days open',
   },
   es: {
     appName: 'BookDog',
@@ -123,6 +125,8 @@ const translations = {
     deleting: 'Eliminando...',
     delete: 'Eliminar',
     cancel: 'Cancelar',
+    abandonmentWarning: '60+ días abierta',
+    autoAbandonedAlert: '90+ días abierta'
   },
 } as const;
 
