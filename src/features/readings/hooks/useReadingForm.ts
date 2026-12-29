@@ -1,13 +1,14 @@
 /**
  * @file src/features/readings/hooks/useReadingForm.ts
- * @description Capa de Presentación (`features/readings`) - Hook compartido para alta y edición de lecturas.
+ * @description Capa de Presentación (`features/readings`) - Hook compartido para alta, edición y eliminación de lecturas.
  * Llamado por: `ReadingFormScreen`.
- * Fin: Cargar lecturas, precargar el registro en modo edición, gestionar estado, validar, reiniciar y guardar (`create` | `update`).
+ * Fin: Cargar lecturas, precargar el registro en modo edición, gestionar estado, validar, reiniciar, guardar y eliminar.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   createReadingUseCase,
+  deleteReadingUseCase,
   listReadingsUseCase,
   updateReadingUseCase,
 } from '@/di/container';
@@ -75,6 +76,7 @@ export interface UseReadingFormResult {
   values: ReadingFormValues;
   loadStatus: LoadStatus;
   submitting: boolean;
+  deleting: boolean;
   validationCodes: ReadingValidationCode[];
   submitErrorKind: RepositoryError['kind'] | null;
   confirmNewAuthor: boolean;
@@ -91,19 +93,21 @@ export interface UseReadingFormResult {
   applySuggestedTitle: (title: string) => void;
   resetForm: () => void;
   submit: () => Promise<ReadingRecord | null>;
+  remove: () => Promise<boolean>;
 }
 
 /**
- * Orquesta la carga inicial cancelable, precarga en modo edición, sugerencias en memoria y guardado.
+ * Orquesta la carga inicial cancelable, precarga en modo edición, sugerencias, guardado y eliminación.
  *
  * @param options - Modo (`create` | `edit`) y, en edición, `readingId`.
- * @returns Estado, setters, reinicio y acción de envío del formulario.
+ * @returns Estado, setters, reinicio, envío y eliminación del registro.
  */
 export const useReadingForm = ({ mode, readingId }: UseReadingFormOptions): UseReadingFormResult => {
   const [readings, setReadings] = useState<ReadingRecord[]>([]);
   const [editingRecord, setEditingRecord] = useState<ReadingRecord | null>(null);
   const [loadStatus, setLoadStatus] = useState<LoadStatus>('loading');
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [deleting, setDeleting] = useState<boolean>(false);
   const [validationCodes, setValidationCodes] = useState<ReadingValidationCode[]>([]);
   const [submitErrorKind, setSubmitErrorKind] = useState<RepositoryError['kind'] | null>(null);
   const [confirmNewAuthor, setConfirmNewAuthor] = useState<boolean>(false);
@@ -285,10 +289,38 @@ export const useReadingForm = ({ mode, readingId }: UseReadingFormOptions): UseR
     values,
   ]);
 
+  const remove = useCallback(async (): Promise<boolean> => {
+    setValidationCodes([]);
+    setSubmitErrorKind(null);
+
+    if (mode !== 'edit' || !readingId) {
+      setSubmitErrorKind('not_found');
+      return false;
+    }
+
+    setDeleting(true);
+    try {
+      await deleteReadingUseCase.execute(readingId);
+      setEditingRecord(null);
+      setReadings((prev) => prev.filter((item) => item.id !== readingId));
+      return true;
+    } catch (error) {
+      if (error instanceof RepositoryError) {
+        setSubmitErrorKind(error.kind);
+      } else {
+        setSubmitErrorKind('server');
+      }
+      return false;
+    } finally {
+      setDeleting(false);
+    }
+  }, [mode, readingId]);
+
   return {
     values,
     loadStatus,
     submitting,
+    deleting,
     validationCodes,
     submitErrorKind,
     confirmNewAuthor,
@@ -305,5 +337,6 @@ export const useReadingForm = ({ mode, readingId }: UseReadingFormOptions): UseR
     applySuggestedTitle,
     resetForm,
     submit,
+    remove,
   };
 };
