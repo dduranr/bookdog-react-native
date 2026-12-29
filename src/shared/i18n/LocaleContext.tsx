@@ -60,6 +60,12 @@ const translations = {
     readingCreated: 'Reading created',
     readingUpdated: 'Reading updated',
     editReading: 'Edit reading',
+    readingDeleted: 'Reading deleted',
+    deleteReadingTitle: 'Delete reading',
+    deleteReadingConfirm: 'This action cannot be undone. Do you want to delete this reading?',
+    deleting: 'Deleting...',
+    delete: 'Delete',
+    cancel: 'Cancel',
   },
   es: {
     appName: 'BookDog',
@@ -111,6 +117,12 @@ const translations = {
     readingCreated: 'Lectura creada',
     readingUpdated: 'Lectura actualizada',
     editReading: 'Editar lectura',
+    readingDeleted: 'Lectura eliminada',
+    deleteReadingTitle: 'Eliminar lectura',
+    deleteReadingConfirm: 'Esta acción no se puede deshacer. ¿Deseas eliminar esta lectura?',
+    deleting: 'Eliminando...',
+    delete: 'Eliminar',
+    cancel: 'Cancelar',
   },
 } as const;
 

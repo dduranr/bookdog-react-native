@@ -2,7 +2,7 @@
  * @file src/features/readings/components/ReadingCard.tsx
  * @description Capa de Presentación (`features/readings`) - Tarjeta de lectura.
  * Llamado por: `ReadingsListScreen`.
- * Fin: Mostrar título, autor, formato, fechas, estado efectivo y acceso a edición.
+ * Fin: Mostrar vista full de una lectura: título, autor, formato, fechas, estado efectivo y accesos a edición/eliminación.
  */
 
 import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
@@ -17,6 +17,7 @@ interface ReadingCardProps {
   reading: ReadingRecord;
   today: string;
   onPress?: (reading: ReadingRecord) => void;
+  onDelete?: (reading: ReadingRecord) => void;
 }
 
 const getStatusBadgeMeta = (status: ReadingStatus, colors: ThemeColors) => {
@@ -33,12 +34,12 @@ const getStatusBadgeMeta = (status: ReadingStatus, colors: ThemeColors) => {
 };
 
 /**
- * Renderiza la tarjeta de un registro de lectura con su estado efectivo y acción de edición.
+ * Renderiza la tarjeta de un registro de lectura con su estado efectivo y acciones de edición/eliminación.
  *
- * @param props - Lectura de dominio, fecha calendario (`YYYY-MM-DD`) y callback opcional al pulsar.
+ * @param props - Lectura de dominio, fecha calendario (`YYYY-MM-DD`) y callbacks opcionales.
  * @returns Componente de tarjeta.
  */
-export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today, onPress }) => {
+export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today, onPress, onDelete }) => {
   const { colors } = useTheme();
   const { t } = useLocale();
 
@@ -51,8 +52,21 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today, onPres
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
           {reading.title}
         </Text>
-        <View style={[styles.badge, { backgroundColor: badge.background }]}>
-          <Text style={[styles.badgeText, { color: badge.text }]}>{t(badge.labelKey)}</Text>
+        <View style={styles.headerActions}>
+          <View style={[styles.badge, { backgroundColor: badge.background }]}>
+            <Text style={[styles.badgeText, { color: badge.text }]}>{t(badge.labelKey)}</Text>
+          </View>
+          {onDelete && (
+            <TouchableOpacity
+              onPress={() => onDelete(reading)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={t('delete') !== 'delete' ? t('delete') : 'Delete'}
+              style={styles.deleteIconButton}
+            >
+              <Ionicons name="trash-outline" size={18} color={colors.status.abandoned.text} />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 
@@ -102,6 +116,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 6,
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   title: {
     fontSize: 16,
     fontWeight: '600',
@@ -116,6 +135,9 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 11,
     fontWeight: '600',
+  },
+  deleteIconButton: {
+    padding: 2,
   },
   author: {
     fontSize: 14,

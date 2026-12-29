@@ -1,8 +1,8 @@
 /**
  * @file src/features/readings/screens/ReadingFormScreen.tsx
- * @description Capa de Presentación (`features/readings`) - Pantalla compartida para crear y editar lecturas.
+ * @description Capa de Presentación (`features/readings`) - Pantalla compartida para crear, editar y eliminar lecturas.
  * Llamado por: `src/app/readings/new.tsx` y `src/app/readings/[id]/edit.tsx`.
- * Fin: Capturar, validar y guardar lecturas en modo `create` o `edit` con teclado accesible y toast.
+ * Fin: Capturar, validar, guardar y eliminar lecturas con confirmación, teclado accesible y toast.
  */
 
 import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
@@ -13,6 +13,7 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { type ComponentRef, useCallback, useRef } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -38,7 +39,7 @@ export interface ReadingFormScreenProps {
 }
 
 /**
- * Pantalla compartida de formulario de lecturas para alta (`create`) y edición (`edit`).
+ * Pantalla compartida de formulario de lecturas para alta (`create`), edición (`edit`) y eliminación.
  *
  * @param props - Modo del formulario e identificador opcional cuando se edita.
  * @returns Componente de formulario móvil.
@@ -52,6 +53,7 @@ export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, read
     values,
     loadStatus,
     submitting,
+    deleting,
     validationCodes,
     submitErrorKind,
     confirmNewAuthor,
@@ -68,7 +70,10 @@ export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, read
     applySuggestedTitle,
     resetForm,
     submit,
+    remove,
   } = useReadingForm({ mode, readingId });
+
+  const isBusy = submitting || deleting;
 
   useFocusEffect(
     useCallback(() => {
@@ -92,6 +97,43 @@ export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, read
       router.back();
     }
   }, [mode, resetForm, submit, t]);
+
+  const executeDelete = useCallback(async (): Promise<void> => {
+    const deleted = await remove();
+    if (deleted) {
+      const key = 'readingDeleted';
+      const titleLabel = values.title.trim() || readingId || '';
+      const fallback = titleLabel ? `Deleted "${titleLabel}"` : 'Reading deleted';
+      const successMessage = t(key) !== key ? t(key) : fallback;
+      toastBus.show(successMessage, 'success');
+      router.back();
+    }
+  }, [readingId, remove, t, values.title]);
+
+  const handleDeletePress = useCallback((): void => {
+    const title = t('deleteReadingTitle') !== 'deleteReadingTitle'
+      ? t('deleteReadingTitle')
+      : 'Delete reading';
+    const message = t('deleteReadingConfirm') !== 'deleteReadingConfirm'
+      ? t('deleteReadingConfirm')
+      : 'This action cannot be undone. Do you want to delete this reading?';
+    const cancelLabel = t('cancel') !== 'cancel' ? t('cancel') : 'Cancel';
+    const deleteLabel = t('delete') !== 'delete' ? t('delete') : 'Delete';
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`${title}
+
+      ${message}`)) {
+        void executeDelete();
+      }
+      return;
+    }
+
+    Alert.alert(title, message, [
+      { text: cancelLabel, style: 'cancel' },
+      { text: deleteLabel, style: 'destructive', onPress: () => void executeDelete() },
+    ]);
+  }, [executeDelete, t]);
 
   const handleFinishedFocus = useCallback((): void => {
     setTimeout(() => {
@@ -288,14 +330,36 @@ export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, read
         )}
 
         <TouchableOpacity
-          style={[styles.submitButton, { backgroundColor: colors.primary, opacity: submitting ? 0.7 : 1 }]}
+          style={[styles.submitButton, { backgroundColor: colors.primary, opacity: isBusy ? 0.7 : 1 }]}
           onPress={() => void handleSave()}
-          disabled={submitting || (mode === 'edit' && loadStatus !== 'ready')}
+          disabled={isBusy || (mode === 'edit' && loadStatus !== 'ready')}
         >
           <Text style={[styles.submitText, { color: colors.onPrimary }]}>
             {submitting ? t('saving') : t('save')}
           </Text>
         </TouchableOpacity>
+
+        {mode === 'edit' && (
+          <TouchableOpacity
+            style={[
+              styles.deleteButton,
+              {
+                backgroundColor: colors.status.abandoned.background,
+                borderColor: colors.status.abandoned.text,
+                opacity: isBusy ? 0.7 : 1,
+              },
+            ]}
+            onPress={handleDeletePress}
+            disabled={isBusy || loadStatus !== 'ready'}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.deleteText, { color: colors.status.abandoned.text }]}>
+              {deleting
+                ? (t('deleting') !== 'deleting' ? t('deleting') : 'Deleting...')
+                : (t('delete') !== 'delete' ? t('delete') : 'Delete')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -315,4 +379,13 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 13, fontWeight: '500' },
   submitButton: { height: 48, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginTop: 6 },
   submitText: { fontSize: 15, fontWeight: '700' },
+  deleteButton: {
+    height: 48,
+    borderRadius: 10,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  deleteText: { fontSize: 15, fontWeight: '700' },
 });
