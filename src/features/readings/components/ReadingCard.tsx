@@ -2,7 +2,7 @@
  * @file src/features/readings/components/ReadingCard.tsx
  * @description Capa de Presentación (`features/readings`) - Tarjeta de lectura.
  * Llamado por: `ReadingsListScreen`.
- * Fin: Mostrar vista full de una lectura: título, autor, formato, fechas, estado efectivo y accesos a edición/eliminación.
+ * Fin: Mostrar título, autor, formato, fechas, estado efectivo, alerta de abandono y accesos a edición/eliminación.
  */
 
 import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
@@ -12,6 +12,7 @@ import { ThemeColors, useTheme } from '@/shared/theme/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AbandonmentAlertBadge } from './AbandonmentAlertBadge';
 
 interface ReadingCardProps {
   reading: ReadingRecord;
@@ -34,7 +35,7 @@ const getStatusBadgeMeta = (status: ReadingStatus, colors: ThemeColors) => {
 };
 
 /**
- * Renderiza la tarjeta de un registro de lectura con su estado efectivo y acciones de edición/eliminación.
+ * Renderiza la tarjeta de un registro de lectura con su estado efectivo, alerta de abandono y acciones opcionales.
  *
  * @param props - Lectura de dominio, fecha calendario (`YYYY-MM-DD`) y callbacks opcionales.
  * @returns Componente de tarjeta.
@@ -73,6 +74,8 @@ export const ReadingCard: React.FC<ReadingCardProps> = ({ reading, today, onPres
       <Text style={[styles.author, { color: colors.subText }]} numberOfLines={1}>
         {reading.author}
       </Text>
+
+      <AbandonmentAlertBadge reading={reading} today={today} />
 
       <View style={[styles.footerRow, { borderTopColor: colors.border }]}>
         <Text style={[styles.metaText, { color: colors.subText }]}>
@@ -141,7 +144,7 @@ const styles = StyleSheet.create({
   },
   author: {
     fontSize: 14,
-    marginBottom: 12,
+    marginBottom: 10,
   },
   footerRow: {
     flexDirection: 'row',
@@ -149,11 +152,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderTopWidth: 1,
     paddingTop: 8,
+    gap: 12,
   },
   footerRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 0,
+  },
+  footerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
   },
   metaText: {
     fontSize: 12,
