@@ -7,10 +7,10 @@
  * sin `any`, para que el resto de la aplicación solo vea entidades de dominio.
  */
 
+import { READING_LANGUAGES } from '@/domain/constants/readingLanguages';
 import {
   NewReading,
   ReadingFormat,
-  ReadingLanguage,
   ReadingRecord,
   ReadingStatus,
   ReadingUpdate,
@@ -22,9 +22,7 @@ import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '../dtos/
 /** Usuario único de la aplicación; es un detalle de persistencia, no de dominio. */
 export const OWNER_ID = '1';
 
-
 const FORMATS: readonly ReadingFormat[] = [1, 2];
-const LANGUAGES: readonly ReadingLanguage[] = ['en', 'es'];
 const STATUSES: readonly ReadingStatus[] = ['in_progress', 'completed', 'abandoned', 'paused'];
 
 type RawRecord = Record<string, unknown>;
@@ -87,7 +85,7 @@ export const parseReadingDto = (raw: unknown): ReadingDto => {
     title: readString(raw, 'title'),
     author: readString(raw, 'author'),
     format: readOneOf(raw, 'format', FORMATS),
-    language: readOneOf(raw, 'language', LANGUAGES),
+    language: readOneOf(raw, 'language', READING_LANGUAGES),
     started_on: readDate(raw, 'started_on'),
     finished_on: readNullableDate(raw, 'finished_on'),
     reviewed_on: readNullableDate(raw, 'reviewed_on'),

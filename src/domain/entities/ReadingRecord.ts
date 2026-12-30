@@ -7,8 +7,10 @@
  * `owner_id`) viven en la capa de datos.
  */
 
+import type { ReadingLanguage } from '../constants/readingLanguages';
+
+export type { ReadingLanguage };
 export type ReadingFormat = 1 | 2; // 1 = Físico, 2 = Digital
-export type ReadingLanguage = 'en' | 'es';
 export type ReadingStatus = 'in_progress' | 'completed' | 'abandoned' | 'paused';
 
 export interface ReadingRecord {

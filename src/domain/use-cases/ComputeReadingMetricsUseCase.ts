@@ -5,6 +5,7 @@
  * Fin: Consolidar totales, estados efectivos, alertas de abandono y desgloses sin lógica de UI.
  */
 
+import { READING_LANGUAGES } from '../constants/readingLanguages';
 import { ReadingFormat, ReadingLanguage, ReadingRecord, ReadingStatus } from '../entities/ReadingRecord';
 import { getAbandonmentAlert } from '../rules/getAbandonmentAlert';
 import { getEffectiveStatus } from '../rules/getEffectiveStatus';
@@ -54,7 +55,9 @@ export interface ReadingMetrics {
 
 const ALL_STATUSES: ReadingStatus[] = ['in_progress', 'completed', 'paused', 'abandoned'];
 const ALL_FORMATS: ReadingFormat[] = [1, 2];
-const ALL_LANGUAGES: ReadingLanguage[] = ['en', 'es'];
+
+const createEmptyLanguageCounts = (): Record<ReadingLanguage, number> =>
+  Object.fromEntries(READING_LANGUAGES.map((lang) => [lang, 0])) as Record<ReadingLanguage, number>;
 
 const toPct = (count: number, total: number): number =>
   total === 0 ? 0 : Math.round((count / total) * 100);
@@ -73,7 +76,7 @@ export class ComputeReadingMetricsUseCase {
       abandoned: 0,
     };
     const formatCounts: Record<ReadingFormat, number> = { 1: 0, 2: 0 };
-    const languageCounts: Record<ReadingLanguage, number> = { en: 0, es: 0 };
+    const languageCounts = createEmptyLanguageCounts();
 
     let warnCount = 0;
     let autoAbandonedCount = 0;
@@ -139,7 +142,7 @@ export class ComputeReadingMetricsUseCase {
         count: formatCounts[format],
         percentage: toPct(formatCounts[format], total),
       })),
-      byLanguage: ALL_LANGUAGES.map((language) => ({
+      byLanguage: READING_LANGUAGES.map((language) => ({
         language,
         count: languageCounts[language],
         percentage: toPct(languageCounts[language], total),
