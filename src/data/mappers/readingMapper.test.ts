@@ -61,7 +61,7 @@ describe('parseReadingDto', () => {
   it.each([
     ['falta el título', { ...validRaw, title: undefined }],
     ['formato fuera de rango', { ...validRaw, format: 3 }],
-    ['idioma desconocido', { ...validRaw, language: 'fr' }],
+    ['idioma desconocido', { ...validRaw, language: 'xx' }],
     ['estado desconocido', { ...validRaw, reading_status: 'reading' }],
     ['started_on mal formada', { ...validRaw, started_on: '13/05/2024' }],
     ['finished_on mal formada', { ...validRaw, finished_on: 'mayo' }],

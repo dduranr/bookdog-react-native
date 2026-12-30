@@ -5,7 +5,8 @@
  * Fin: Capturar, validar, guardar y eliminar lecturas con confirmación, teclado accesible y toast.
  */
 
-import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import { READING_LANGUAGE_LABELS, READING_LANGUAGES } from '@/domain/constants/readingLanguages';
+import { ReadingFormat, ReadingStatus } from '@/domain/entities/ReadingRecord';
 import { useLocale } from '@/shared/i18n/LocaleContext';
 import { useTheme } from '@/shared/theme/ThemeContext';
 import { toastBus } from '@/shared/ui/toastBus';
@@ -31,7 +32,6 @@ type ScrollViewRef = ComponentRef<typeof ScrollView>;
 
 const STATUS_OPTIONS: ReadingStatus[] = ['in_progress', 'completed', 'paused', 'abandoned'];
 const FORMAT_OPTIONS: ReadingFormat[] = [1, 2];
-const LANGUAGE_OPTIONS: ReadingLanguage[] = ['en', 'es'];
 
 export interface ReadingFormScreenProps {
   mode: ReadingFormMode;
@@ -46,7 +46,7 @@ export interface ReadingFormScreenProps {
  */
 export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, readingId }) => {
   const { colors } = useTheme();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const scrollViewRef = useRef<ScrollViewRef>(null);
 
   const {
@@ -236,7 +236,7 @@ export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, read
 
         <Text style={[styles.label, { color: colors.text }]}>{t('language')}</Text>
         <View style={styles.rowWrap}>
-          {LANGUAGE_OPTIONS.map((lang) => {
+          {READING_LANGUAGES.map((lang) => {
             const active = values.language === lang;
             return (
               <TouchableOpacity
@@ -251,7 +251,7 @@ export const ReadingFormScreen: React.FC<ReadingFormScreenProps> = ({ mode, read
                 onPress={() => setLanguage(lang)}
               >
                 <Text style={{ color: active ? colors.onPrimary : colors.text, fontWeight: '600' }}>
-                  {lang === 'en' ? t('english') : t('spanish')}
+                  {READING_LANGUAGE_LABELS[lang][locale]}
                 </Text>
               </TouchableOpacity>
             );

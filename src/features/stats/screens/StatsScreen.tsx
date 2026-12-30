@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { READING_LANGUAGE_LABELS } from '@/domain/constants/readingLanguages';
 import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
 import { useLocale } from '@/shared/i18n/LocaleContext';
 import { useTheme } from '@/shared/theme/ThemeContext';
@@ -34,7 +35,7 @@ const safeLabel = (t: TranslateFn, key: string, fallback: string): string => {
  */
 export const StatsScreen: React.FC = () => {
   const { colors } = useTheme();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const { metrics, loading, refreshing, hasError, reload } = useReadingMetrics();
 
   if (loading && !refreshing) {
@@ -77,10 +78,10 @@ export const StatsScreen: React.FC = () => {
       ? { label: t('physical'), color: colors.primary }
       : { label: t('digital'), color: colors.status.in_progress.text };
 
-  const languageMeta = (language: ReadingLanguage): { label: string; color: string } =>
-    language === 'en'
-      ? { label: t('english'), color: colors.primary }
-      : { label: t('spanish'), color: colors.status.completed.text };
+  const languageMeta = (language: ReadingLanguage): { label: string; color: string } => ({
+    label: READING_LANGUAGE_LABELS[language][locale],
+    color: language === 'en' ? colors.primary : colors.status.completed.text,
+  });
 
   const completedCount =
     metrics.byEffectiveStatus.find((item) => item.status === 'completed')?.count ?? 0;
