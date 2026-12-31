@@ -5,10 +5,13 @@
  * Fin: Consolidar totales, estados efectivos, alertas de abandono y desgloses sin lógica de UI.
  */
 
-import { READING_LANGUAGES } from '../constants/readingLanguages';
-import { ReadingFormat, ReadingLanguage, ReadingRecord, ReadingStatus } from '../entities/ReadingRecord';
-import { getAbandonmentAlert } from '../rules/getAbandonmentAlert';
-import { getEffectiveStatus } from '../rules/getEffectiveStatus';
+import type { ReadingFormat } from '@/domain/constants/readingFormats';
+import type { ReadingLanguage } from '@/domain/constants/readingLanguages';
+import { READING_LANGUAGES } from '@/domain/constants/readingLanguages';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
+import { getAbandonmentAlert } from '@/domain/rules/getAbandonmentAlert';
+import { getEffectiveStatus } from '@/domain/rules/getEffectiveStatus';
 
 export interface StatusCount {
   status: ReadingStatus;

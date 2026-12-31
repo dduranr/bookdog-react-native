@@ -5,23 +5,24 @@
  * Fin: Cargar lecturas, precargar el registro en modo edición, gestionar estado, validar, reiniciar, guardar y eliminar.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   createReadingUseCase,
   deleteReadingUseCase,
   listReadingsUseCase,
   updateReadingUseCase,
 } from '@/di/container';
+import type { ReadingFormat } from '@/domain/constants/readingFormats';
+import type { ReadingLanguage } from '@/domain/constants/readingLanguages';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
 import {
   NewReading,
-  ReadingFormat,
-  ReadingLanguage,
   ReadingRecord,
-  ReadingStatus,
   ReadingUpdate,
 } from '@/domain/entities/ReadingRecord';
-import { isCancelledError, RepositoryError } from '@/domain/errors/RepositoryError';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { ReadingValidationError } from '@/domain/errors/ReadingValidationError';
+import { isCancelledError, RepositoryError } from '@/domain/errors/RepositoryError';
 import { ReadingValidationCode } from '@/domain/rules/validateReading';
 import { useAuthors, UseAuthorsResult } from './useAuthors';
 import { useSimilarReadings, UseSimilarReadingsResult } from './useSimilarReadings';

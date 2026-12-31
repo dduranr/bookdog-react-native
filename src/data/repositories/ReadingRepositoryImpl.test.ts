@@ -6,9 +6,9 @@
  * con fallos parciales y reintentos seguros.
  */
 
+import { ReadingDataSource } from '@/data/data-sources/ReadingDataSource';
+import { ReadingDto } from '@/data/dtos/ReadingDto';
 import { RepositoryError } from '@/domain/errors/RepositoryError';
-import { ReadingDataSource } from '../data-sources/ReadingDataSource';
-import { ReadingDto } from '../dtos/ReadingDto';
 import { ReadingRepositoryImpl } from './ReadingRepositoryImpl';
 
 const makeDto = (overrides: Partial<ReadingDto> = {}): ReadingDto => ({

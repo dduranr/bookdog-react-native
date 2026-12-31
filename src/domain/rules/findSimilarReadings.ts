@@ -6,7 +6,7 @@
  * lectura de este libro") sin crear variantes inconsistentes.
  */
 
-import { ReadingRecord } from '../entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { normalizeText } from './normalizeText';
 
 /**

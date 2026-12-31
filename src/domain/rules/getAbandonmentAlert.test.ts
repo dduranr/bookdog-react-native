@@ -5,7 +5,7 @@
  * Fin: Garantizar los umbrales de 60 y 90 días, la fecha de referencia y que los estados explícitos se respetan.
  */
 
-import { ReadingRecord } from '../entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { daysBetween } from './daysBetween';
 import { getAbandonmentAlert } from './getAbandonmentAlert';
 import { getEffectiveStatus } from './getEffectiveStatus';

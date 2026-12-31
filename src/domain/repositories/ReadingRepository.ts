@@ -5,7 +5,7 @@
  * Fin: Definir las operaciones agnósticas de persistencia y red para el dominio.
  */
 
-import { NewReading, ReadingRecord, ReadingUpdate } from '../entities/ReadingRecord';
+import { NewReading, ReadingRecord, ReadingUpdate } from '@/domain/entities/ReadingRecord';
 
 /** Opciones de las lecturas de datos: permiten cancelar la petición en curso. */
 export interface RequestOptions {

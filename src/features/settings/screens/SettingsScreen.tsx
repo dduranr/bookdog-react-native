@@ -1,23 +1,96 @@
 /**
- * @file src/presentation/screens/SettingsScreen.tsx
- * @description Capa de Presentación - Pantalla de configuración del aplicativo.
+ * @file src/features/settings/screens/SettingsScreen.tsx
+ * @description Capa de Presentación (`features/settings`) - Pantalla de configuración del aplicativo.
  * Llamado por: Expo Router (`src/app/settings.tsx`).
- * Fin: Permitir cambiar idioma, alternar tema y exportar datos a JSON.
+ * Fin: Gestionar idioma, tema visual y respaldo local JSON (exportar e importar).
  */
 
+import { exportReadingsJsonUseCase, importReadingsJsonUseCase } from '@/di/container';
+import { useLocale } from '@/shared/i18n/LocaleContext';
+import { useTheme } from '@/shared/theme/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useLocale } from '../../../shared/i18n/LocaleContext';
-import { useTheme } from '../../../shared/theme/ThemeContext';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 /**
- * Renderiza la pantalla de configuración para idioma, tema visual y exportación de respaldo JSON.
+ * Renderiza la pantalla de configuración para idioma, tema visual y respaldo JSON.
  *
  * @returns Componente de pantalla de configuración.
  */
 export const SettingsScreen: React.FC = () => {
   const { colors, themeMode, toggleTheme } = useTheme();
   const { locale, setLocale, t } = useLocale();
+  const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
+
+  const handleExport = async (): Promise<void> => {
+    if (exporting || importing) return;
+    setExporting(true);
+    try {
+      const count = await exportReadingsJsonUseCase.execute();
+      Alert.alert(
+        locale === 'es' ? 'Respaldo exportado' : 'Backup exported',
+        locale === 'es'
+          ? `Se prepararon ${count} lecturas para compartir.`
+          : `Prepared ${count} readings to share.`,
+      );
+    } catch {
+      Alert.alert(
+        locale === 'es' ? 'Error al exportar' : 'Export failed',
+        t('exportError'),
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleImport = async (): Promise<void> => {
+    if (exporting || importing) return;
+    setImporting(true);
+    try {
+      const result = await importReadingsJsonUseCase.execute();
+      if (!result) return;
+      Alert.alert(
+        locale === 'es' ? 'Respaldo importado' : 'Backup imported',
+        locale === 'es'
+          ? `Importadas: ${result.imported}\nOmitidas (duplicadas): ${result.skipped}\nInválidas: ${result.invalid}`
+          : `Imported: ${result.imported}\nSkipped (duplicates): ${result.skipped}\nInvalid: ${result.invalid}`,
+      );
+    }
+    catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      console.error('[SettingsScreen] handleImport error:', err);
+      Alert.alert(
+        locale === 'es' ? 'Error al importar' : 'Import failed',
+        detail,
+      );
+    }
+
+
+/**    catch {
+      Alert.alert(
+        locale === 'es' ? 'Error al importar' : 'Import failed',
+        locale === 'es'
+          ? 'No se pudo importar el archivo JSON de respaldo.'
+          : 'Could not import the JSON backup file.',
+      );
+    }
+*/ 
+
+    finally {
+      setImporting(false);
+    }
+
+
+  };
 
   return (
     <ScrollView
@@ -78,40 +151,68 @@ export const SettingsScreen: React.FC = () => {
           style={[styles.fullButton, { backgroundColor: colors.primary }]}
           onPress={toggleTheme}
         >
-          {
-            themeMode==='light' ? (
-              <View style={styles.exportButtonContent}>
-                <Ionicons name="moon" size={18} color="#ffffff" />
-                <Text style={styles.fullButtonText}>
-                  {t('darkTheme')}
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.exportButtonContent}>
-                <Ionicons name="sunny" size={18} color="#ffffff" />
-                <Text style={styles.fullButtonText}>
-                  {t('lightTheme')}
-                </Text>
-              </View>
-          )}
+          <View style={styles.exportButtonContent}>
+            <Ionicons
+              name={themeMode === 'light' ? 'moon' : 'sunny'}
+              size={18}
+              color="#FFFFFF"
+            />
+            <Text style={styles.fullButtonText}>
+              {themeMode === 'light' ? t('darkTheme') : t('lightTheme')}
+            </Text>
+          </View>
         </TouchableOpacity>
       </View>
 
-      {/* Sección Respaldo / Exportación */}
+      {/* Sección Respaldo JSON */}
       <View
         style={[
           styles.section,
           { backgroundColor: colors.cardBackground, borderColor: colors.border },
         ]}
       >
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Respaldo</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          {locale === 'es' ? 'Respaldo local (JSON)' : 'Local backup (JSON)'}
+        </Text>
+
         <TouchableOpacity
           style={[
             styles.fullButton,
-            { backgroundColor: '#03543F' },
+            { backgroundColor: '#03543F', opacity: exporting ? 0.7 : 1, marginBottom: 10 },
           ]}
-          onPress={() => {}}
+          onPress={() => void handleExport()}
+          disabled={exporting || importing}
         >
+          <View style={styles.exportButtonContent}>
+            {exporting ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Ionicons name="share-outline" size={18} color="#FFFFFF" />
+            )}
+            <Text style={styles.fullButtonText}>
+              {exporting ? t('exporting') : t('exportJson')}
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.outlineButton,
+            { borderColor: colors.primary, opacity: importing ? 0.7 : 1 },
+          ]}
+          onPress={() => void handleImport()}
+          disabled={exporting || importing}
+        >
+          <View style={styles.exportButtonContent}>
+            {importing ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Ionicons name="download-outline" size={18} color={colors.primary} />
+            )}
+            <Text style={[styles.outlineButtonText, { color: colors.primary }]}>
+              {locale === 'es' ? 'Importar respaldo (JSON)' : 'Import backup (JSON)'}
+            </Text>
+          </View>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -164,6 +265,16 @@ const styles = StyleSheet.create({
   },
   fullButtonText: {
     color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 15,
+  },
+  outlineButton: {
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  outlineButtonText: {
     fontWeight: '600',
     fontSize: 15,
   },

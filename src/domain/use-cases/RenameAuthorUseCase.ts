@@ -6,9 +6,9 @@
  * nuevo ya existe, ambos autores quedan unificados. Es siempre una acción explícita del usuario.
  */
 
-import { ReadingValidationError } from '../errors/ReadingValidationError';
-import { ReadingRepository, RenameAuthorResult } from '../repositories/ReadingRepository';
-import { cleanText } from '../rules/cleanText';
+import { ReadingValidationError } from '@/domain/errors/ReadingValidationError';
+import { ReadingRepository, RenameAuthorResult } from '@/domain/repositories/ReadingRepository';
+import { cleanText } from '@/domain/rules/cleanText';
 
 export class RenameAuthorUseCase {
   private readonly readingRepository: ReadingRepository;

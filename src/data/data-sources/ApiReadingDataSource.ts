@@ -6,9 +6,9 @@
  * variable `EXPO_PUBLIC_API_BASE_URL` (por ejemplo, `http://127.0.0.1:8000/api/v1` en `.env.development`).
  */
 
+import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '@/data/dtos/ReadingDto';
+import { parseReadingDto, parseReadingDtoList } from '@/data/mappers/readingMapper';
 import { RepositoryError } from '@/domain/errors/RepositoryError';
-import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '../dtos/ReadingDto';
-import { parseReadingDto, parseReadingDtoList } from '../mappers/readingMapper';
 import { httpRequest } from './httpClient';
 import { ReadingDataSource } from './ReadingDataSource';
 

@@ -5,7 +5,7 @@
  * Fin: Garantizar la lista de autores por texto exacto y las sugerencias de título.
  */
 
-import { ReadingRecord } from '../entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { findSimilarReadings } from './findSimilarReadings';
 import { listAuthors } from './listAuthors';
 

@@ -5,6 +5,14 @@
  * Fin: Mostrar KPIs, alertas de abandono, barras nativas (`SimpleBarRow`) y tablas de texto/números.
  */
 
+import type { ReadingFormat } from '@/domain/constants/readingFormats';
+import type { ReadingLanguage } from '@/domain/constants/readingLanguages';
+import { READING_LANGUAGE_LABELS } from '@/domain/constants/readingLanguages';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { SimpleBarRow } from '@/features/stats/components/SimpleBarRow';
+import { useReadingMetrics } from '@/features/stats/hooks/useReadingMetrics';
+import { useLocale } from '@/shared/i18n/LocaleContext';
+import { useTheme } from '@/shared/theme/ThemeContext';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -15,12 +23,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { READING_LANGUAGE_LABELS } from '@/domain/constants/readingLanguages';
-import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
-import { useLocale } from '@/shared/i18n/LocaleContext';
-import { useTheme } from '@/shared/theme/ThemeContext';
-import { SimpleBarRow } from '../components/SimpleBarRow';
-import { useReadingMetrics } from '../hooks/useReadingMetrics';
 
 type TranslateFn = ReturnType<typeof useLocale>['t'];
 type TranslationKey = Parameters<TranslateFn>[0];

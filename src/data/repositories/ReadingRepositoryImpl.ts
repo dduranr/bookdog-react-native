@@ -6,14 +6,14 @@
  * entidades de dominio mediante `readingMapper`.
  */
 
+import { ReadingDataSource } from '@/data/data-sources/ReadingDataSource';
+import { toCreatePayload, toReading, toUpdatePayload } from '@/data/mappers/readingMapper';
 import { NewReading, ReadingRecord, ReadingUpdate } from '@/domain/entities/ReadingRecord';
 import {
   ReadingRepository,
   RenameAuthorResult,
   RequestOptions,
 } from '@/domain/repositories/ReadingRepository';
-import { ReadingDataSource } from '../data-sources/ReadingDataSource';
-import { toCreatePayload, toReading, toUpdatePayload } from '../mappers/readingMapper';
 
 export class ReadingRepositoryImpl implements ReadingRepository {
   private readonly dataSource: ReadingDataSource;

@@ -5,7 +5,8 @@
  * Fin: Mostrar título, autor, formato, fechas, estado efectivo, alerta de abandono y accesos a edición/eliminación.
  */
 
-import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { getEffectiveStatus } from '@/domain/rules/getEffectiveStatus';
 import { useLocale } from '@/shared/i18n/LocaleContext';
 import { ThemeColors, useTheme } from '@/shared/theme/ThemeContext';

@@ -5,8 +5,12 @@
  * Fin: Capturar, validar, guardar y eliminar lecturas con confirmación, teclado accesible y toast.
  */
 
+import type { ReadingFormat } from '@/domain/constants/readingFormats';
 import { READING_LANGUAGE_LABELS, READING_LANGUAGES } from '@/domain/constants/readingLanguages';
-import { ReadingFormat, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { AuthorPicker } from '@/features/readings/components/AuthorPicker';
+import { TitleSuggestions } from '@/features/readings/components/TitleSuggestions';
+import { ReadingFormMode, useReadingForm } from '@/features/readings/hooks/useReadingForm';
 import { useLocale } from '@/shared/i18n/LocaleContext';
 import { useTheme } from '@/shared/theme/ThemeContext';
 import { toastBus } from '@/shared/ui/toastBus';
@@ -24,9 +28,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AuthorPicker } from '../components/AuthorPicker';
-import { TitleSuggestions } from '../components/TitleSuggestions';
-import { ReadingFormMode, useReadingForm } from '../hooks/useReadingForm';
 
 type ScrollViewRef = ComponentRef<typeof ScrollView>;
 

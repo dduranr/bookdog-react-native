@@ -6,7 +6,7 @@
  * si tiene fecha de término.
  */
 
-import { NewReading } from '../entities/ReadingRecord';
+import { NewReading } from '@/domain/entities/ReadingRecord';
 import { isCalendarDate } from './isCalendarDate';
 
 export type ReadingValidationCode =

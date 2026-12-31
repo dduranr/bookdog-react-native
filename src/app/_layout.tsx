@@ -5,10 +5,10 @@
  * Fin: Envolver la aplicación en los contextos globales de Tema, Idioma y Tab Navigation nativa.
  */
 
+import { LocaleProvider, useLocale } from '@/shared/i18n/LocaleContext';
+import { ThemeProvider, useTheme } from '@/shared/theme/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { LocaleProvider, useLocale } from '../shared/i18n/LocaleContext';
-import { ThemeProvider, useTheme } from '../shared/theme/ThemeContext';
 
 function TabLayout() {
   const { colors } = useTheme();

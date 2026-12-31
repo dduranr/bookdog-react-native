@@ -5,11 +5,11 @@
  * Fin: Limpiar los textos, validar la consistencia de negocio y delegar el guardado al repositorio.
  */
 
-import { NewReading, ReadingRecord } from '../entities/ReadingRecord';
-import { ReadingValidationError } from '../errors/ReadingValidationError';
-import { ReadingRepository } from '../repositories/ReadingRepository';
-import { cleanText } from '../rules/cleanText';
-import { validateReading } from '../rules/validateReading';
+import { NewReading, ReadingRecord } from '@/domain/entities/ReadingRecord';
+import { ReadingValidationError } from '@/domain/errors/ReadingValidationError';
+import { ReadingRepository } from '@/domain/repositories/ReadingRepository';
+import { cleanText } from '@/domain/rules/cleanText';
+import { validateReading } from '@/domain/rules/validateReading';
 
 export class CreateReadingUseCase {
   private readonly readingRepository: ReadingRepository;

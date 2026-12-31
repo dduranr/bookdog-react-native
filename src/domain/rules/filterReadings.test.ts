@@ -5,7 +5,8 @@
  * Fin: Garantizar el filtrado en memoria por estado efectivo y búsqueda, y la validación de consistencia.
  */
 
-import { NewReading, ReadingRecord } from '../entities/ReadingRecord';
+import type { NewReading } from '@/domain/entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { filterReadings } from './filterReadings';
 import { validateReading } from './validateReading';
 

@@ -6,8 +6,8 @@
  * con `filterReadings`.
  */
 
-import { ReadingRecord } from '../entities/ReadingRecord';
-import { ReadingRepository, RequestOptions } from '../repositories/ReadingRepository';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
+import { ReadingRepository, RequestOptions } from '@/domain/repositories/ReadingRepository';
 
 export class ListReadingsUseCase {
   private readonly readingRepository: ReadingRepository;

@@ -5,7 +5,7 @@
  * Fin: Obtener los autores distintos sin una tabla aparte. La identidad de un autor es su texto exacto.
  */
 
-import { ReadingRecord } from '../entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 
 export interface AuthorSummary {
   name: string; // texto exacto del autor

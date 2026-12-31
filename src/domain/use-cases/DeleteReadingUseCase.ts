@@ -5,7 +5,7 @@
  * Fin: Delegar la eliminación al repositorio; la confirmación previa es responsabilidad de la interfaz.
  */
 
-import { ReadingRepository } from '../repositories/ReadingRepository';
+import { ReadingRepository } from '@/domain/repositories/ReadingRepository';
 
 export class DeleteReadingUseCase {
   private readonly readingRepository: ReadingRepository;
