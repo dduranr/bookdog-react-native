@@ -197,6 +197,12 @@ Para entender cómo encajan las capas de **Clean Architecture** en **BookDog**, 
    ```
    * Escanea el código QR con **Expo Go** / tu *development build* o ejecuta en un emulador Android.
 
+### Configuración del `API_SECRET_KEY` en el Dispositivo
+
+El `API_SECRET_KEY` **no** se incluye en el código fuente ni en el binario compilado (APK/AAB). Se proporciona al smartphone **en tiempo de ejecución, una sola vez** tras instalar o abrir la app en el dispositivo (por ejemplo, desde una sección/campo de token en `Settings` o en una pantalla de sincronización habilitada solo para el propietario).
+
+Ese valor se guarda de forma segura en `expo-secure-store` bajo la etiqueta `'bookdog_api_secret_key'` (encapsulada en `src/data/data-sources/secureTokenStore.ts`) y **sobrevive a cierres y actualizaciones normales de la app**, a menos que borres los datos de la aplicación o la reinstales en un equipo nuevo. `httpClient.ts` lo lee automáticamente para enviarlo en la cabecera `Authorization: Bearer <token>`.
+
 ### En un teléfono físico
 
 `127.0.0.1` apunta al propio teléfono, no a tu computadora. Para permitir el acceso a la API desde dispositivos externos en la red local:
