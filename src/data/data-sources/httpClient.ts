@@ -1,13 +1,14 @@
 /**
  * @file src/data/data-sources/httpClient.ts
- * @description Capa de Datos - Cliente HTTP mínimo sobre `fetch` con tiempo límite, cancelación
- * y errores tipados.
+ * @description Capa de Datos - Cliente HTTP mínimo sobre `fetch` con tiempo límite, cancelación,
+ * inyección automática de `Authorization: Bearer` y errores tipados.
  * Llamado por: Datasources remotos (`ApiReadingDataSource`, y más adelante `RemoteSyncDataSource`).
- * Fin: Que ninguna petición quede colgada, que pueda cancelarse y que todo fallo llegue como
- * `RepositoryError`, sin filtrar detalles de red ni de HTTP a la interfaz.
+ * Fin: Que ninguna petición quede colgada, que pueda cancelarse, que incluya el token Bearer
+ * cuando exista (sin sobrescribir cabeceras explícitas) y que todo fallo llegue como `RepositoryError`.
  */
 
 import { RepositoryError, RepositoryErrorKind } from '@/domain/errors/RepositoryError';
+import { getApiSecretToken } from './secureTokenStore';
 
 /** Tiempo límite por defecto de las peticiones de CRUD. La sincronización usa uno mayor. */
 export const API_TIMEOUT_MS = 10_000;
@@ -20,6 +21,10 @@ export interface HttpRequestOptions {
   body?: unknown; // se serializa como JSON
   signal?: AbortSignal; // cancelación pedida por quien llama
   timeoutMs?: number;
+  /** Permite desactivar la inyección automática de Bearer en pruebas o endpoints públicos. */
+  skipAuth?: boolean;
+  /** Inyector opcional para pruebas unitarias; por defecto lee `expo-secure-store`. */
+  tokenProvider?: () => Promise<string | null>;
 }
 
 const kindForStatus = (status: number): RepositoryErrorKind => {
@@ -28,6 +33,9 @@ const kindForStatus = (status: number): RepositoryErrorKind => {
   if (status === 400 || status === 422) return 'invalid_data';
   return 'server'; // 5xx y cualquier otro código no exitoso
 };
+
+const hasAuthorizationHeader = (headers: Record<string, string>): boolean =>
+  Object.keys(headers).some((key) => key.toLowerCase() === 'authorization');
 
 /**
  * Lee el cuerpo de la respuesta: vacío o 204 → `undefined`; JSON válido → su valor.
@@ -54,13 +62,21 @@ const readBody = async (response: Response): Promise<unknown> => {
  * Ejecuta una petición HTTP y devuelve el JSON de la respuesta.
  *
  * @param url - URL completa.
- * @param options - Método, cabeceras, cuerpo, señal de cancelación y tiempo límite.
+ * @param options - Método, cabeceras, cuerpo, señal de cancelación, tiempo límite y auth.
  * @returns El valor JSON de la respuesta, o `undefined` si no hay cuerpo.
  * @throws RepositoryError: `network`, `timeout`, `cancelled`, `unauthorized`, `not_found`,
  * `invalid_data` o `server`; el error original queda en `cause` y el código HTTP en `status`.
  */
 export const httpRequest = async (url: string, options: HttpRequestOptions = {}): Promise<unknown> => {
-  const { method = 'GET', headers = {}, body, signal, timeoutMs = API_TIMEOUT_MS } = options;
+  const {
+    method = 'GET',
+    headers = {},
+    body,
+    signal,
+    timeoutMs = API_TIMEOUT_MS,
+    skipAuth = false,
+    tokenProvider = getApiSecretToken,
+  } = options;
 
   if (signal?.aborted) {
     throw new RepositoryError('cancelled', { message: 'Petición cancelada antes de enviarse' });
@@ -84,12 +100,26 @@ export const httpRequest = async (url: string, options: HttpRequestOptions = {})
   };
 
   try {
+    const authHeaders: Record<string, string> = {};
+    if (!skipAuth && !hasAuthorizationHeader(headers)) {
+      const token = await tokenProvider();
+      if (token) {
+        authHeaders.Authorization = `Bearer ${token}`;
+      }
+    }
+
     const hasBody = body !== undefined;
+
+    if (signal?.aborted) {
+      throw new RepositoryError('cancelled', { message: 'Petición cancelada antes de enviarse' });
+    }
+
     const response = await fetch(url, {
       method,
       headers: {
         Accept: 'application/json',
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+        ...authHeaders,
         ...headers,
       },
       body: hasBody ? JSON.stringify(body) : undefined,
