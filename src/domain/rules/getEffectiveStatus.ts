@@ -6,7 +6,8 @@
  * estado: la base de datos solo contiene lo que el usuario decidió.
  */
 
-import { ReadingRecord, ReadingStatus } from '../entities/ReadingRecord';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { getAbandonmentAlert } from './getAbandonmentAlert';
 
 /**

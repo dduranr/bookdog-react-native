@@ -1,4 +1,4 @@
-import { ReadingRecord } from '../entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { ComputeReadingMetricsUseCase } from './ComputeReadingMetricsUseCase';
 
 const makeReading = (overrides: Partial<ReadingRecord> = {}): ReadingRecord => ({

@@ -5,7 +5,7 @@
  * Fin: Decidir si una lectura abierta merece un aviso (más de 60 días) o cuenta como abandonada (más de 90).
  */
 
-import { ReadingRecord } from '../entities/ReadingRecord';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { ABANDONED_DAYS_THRESHOLD, MAX_OPEN_DAYS_WARNING } from './abandonmentThresholds';
 import { daysBetween } from './daysBetween';
 

@@ -6,10 +6,10 @@
  * entre casos de uso y repositorio.
  */
 
-import { NewReading, ReadingRecord } from '../entities/ReadingRecord';
-import { ReadingValidationError } from '../errors/ReadingValidationError';
-import { RepositoryError } from '../errors/RepositoryError';
-import { ReadingRepository } from '../repositories/ReadingRepository';
+import { NewReading, ReadingRecord } from '@/domain/entities/ReadingRecord';
+import { ReadingValidationError } from '@/domain/errors/ReadingValidationError';
+import { RepositoryError } from '@/domain/errors/RepositoryError';
+import { ReadingRepository } from '@/domain/repositories/ReadingRepository';
 import { CreateReadingUseCase } from './CreateReadingUseCase';
 import { DeleteReadingUseCase } from './DeleteReadingUseCase';
 import { ListReadingsUseCase } from './ListReadingsUseCase';

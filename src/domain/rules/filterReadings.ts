@@ -5,7 +5,8 @@
  * Fin: Que buscar o filtrar no genere peticiones: se aplica en memoria sobre la lista ya cargada.
  */
 
-import { ReadingRecord, ReadingStatus } from '../entities/ReadingRecord';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { getEffectiveStatus } from './getEffectiveStatus';
 import { normalizeText } from './normalizeText';
 import { matchesAuthorQuery } from './searchAuthors';

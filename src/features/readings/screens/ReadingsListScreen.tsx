@@ -6,9 +6,11 @@
  */
 
 import { listReadingsUseCase } from '@/di/container';
-import { ReadingRecord, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
+import { ReadingRecord } from '@/domain/entities/ReadingRecord';
 import { isCancelledError } from '@/domain/errors/RepositoryError';
 import { filterReadings } from '@/domain/rules/filterReadings';
+import { ReadingCard } from '@/features/readings/components/ReadingCard';
 import { ToastBanner } from '@/shared/components/ToastBanner';
 import { useToday } from '@/shared/hooks/useToday';
 import { useLocale } from '@/shared/i18n/LocaleContext';
@@ -27,7 +29,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ReadingCard } from '../components/ReadingCard';
 
 /**
  * Renderiza la pantalla principal de lecturas con búsqueda, filtro por estado efectivo y navegación a alta/edición.

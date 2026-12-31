@@ -7,17 +7,17 @@
  * sin `any`, para que el resto de la aplicación solo vea entidades de dominio.
  */
 
+import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '@/data/dtos/ReadingDto';
+import type { ReadingFormat } from '@/domain/constants/readingFormats';
 import { READING_LANGUAGES } from '@/domain/constants/readingLanguages';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
 import {
   NewReading,
-  ReadingFormat,
   ReadingRecord,
-  ReadingStatus,
   ReadingUpdate,
 } from '@/domain/entities/ReadingRecord';
 import { RepositoryError } from '@/domain/errors/RepositoryError';
 import { isCalendarDate } from '@/domain/rules/isCalendarDate';
-import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '../dtos/ReadingDto';
 
 /** Usuario único de la aplicación; es un detalle de persistencia, no de dominio. */
 export const OWNER_ID = '1';

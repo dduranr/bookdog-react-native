@@ -5,7 +5,7 @@
  * Fin: Permitir cambiar de origen de datos sin tocar el repositorio, los casos de uso ni la interfaz.
  */
 
-import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '../dtos/ReadingDto';
+import { ReadingCreatePayload, ReadingDto, ReadingUpdatePayload } from '@/data/dtos/ReadingDto';
 
 export interface ReadingDataSource {
   fetchReadings(signal?: AbortSignal): Promise<ReadingDto[]>;

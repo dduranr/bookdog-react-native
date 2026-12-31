@@ -6,7 +6,7 @@
  * Fin: Informar qué campos fallaron mediante códigos estables, sin textos fijos ni detalles técnicos.
  */
 
-import { ReadingValidationCode } from '../rules/validateReading';
+import { ReadingValidationCode } from '@/domain/rules/validateReading';
 
 export class ReadingValidationError extends Error {
   readonly issues: ReadingValidationCode[];

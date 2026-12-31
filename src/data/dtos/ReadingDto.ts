@@ -7,7 +7,9 @@
  * para que no lleguen a las entidades de dominio ni a la interfaz.
  */
 
-import { ReadingFormat, ReadingLanguage, ReadingStatus } from '@/domain/entities/ReadingRecord';
+import type { ReadingFormat } from '@/domain/constants/readingFormats';
+import type { ReadingLanguage } from '@/domain/constants/readingLanguages';
+import type { ReadingStatus } from '@/domain/constants/readingStatuses';
 
 export interface ReadingDto {
   id: string;
