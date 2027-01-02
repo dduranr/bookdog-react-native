@@ -32,6 +32,15 @@ function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: t('appName'),
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home-outline" size={size} color={typeof color === 'string' ? color : undefined} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="readings/index"
+        options={{
           title: t('readings'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="book-outline" size={size} color={typeof color === 'string' ? color : undefined} />
