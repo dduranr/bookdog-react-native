@@ -1,12 +1,12 @@
 /**
  * @file src/app/index.tsx
- * @description Capa de Enrutamiento (Expo Router) - Ruta raíz para la pestaña de lecturas.
+ * @description Capa de Enrutamiento (Expo Router) - Ruta raíz para la pestaña de inicio.
  * Llamado por: Expo Router.
- * Fin: Renderizar la pantalla `ReadingsListScreen` desde `@/features/readings`.
+ * Fin: Renderizar la pantalla `HomeScreen` desde `@/features/home`.
  */
 
-import { ReadingsListScreen } from '@/features/readings/screens/ReadingsListScreen';
+import HomeScreen from '@/features/home/screens/HomeScreen';
 
 export default function IndexRoute() {
-  return <ReadingsListScreen />;
+  return <HomeScreen />;
 }

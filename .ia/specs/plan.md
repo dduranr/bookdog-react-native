@@ -7,11 +7,11 @@
 ### 1.1 Prioridad de Librerías (Estándar / Nativas / Oficiales de Expo)
 
 * **Core y navegación:** `expo`, `react-native`, `typescript`, `expo-router` (navegación basada en archivos del ecosistema Expo).
-* **Persistencia y seguridad:** `expo-sqlite` (SQLite nativo local), `expo-secure-store` (almacenamiento seguro para `API_SECRET_KEY` / Bearer token), `@react-native-async-storage/async-storage` (preferencias de tema e idioma), `expo-file-system` (escritura/lectura del `.json` de respaldo), `expo-document-picker` (selección del `.json` a importar), `expo-sharing` (entrega del respaldo mediante la hoja de compartir del sistema), `expo-crypto` (generación de UUID en el dispositivo). Todas deben declararse explícitamente en `package.json` en la fase en que se incorporen.
+* **Persistencia y seguridad:** `expo-sqlite` (SQLite nativo local), `expo-secure-store` (almacenamiento seguro para `API_SECRET_KEY` / Bearer token), `@react-native-async-storage/async-storage` (preferencias de tema e idioma y caché ligera), `expo-file-system` (escritura/lectura del `.json` de respaldo), `expo-document-picker` (selección del `.json` a importar), `expo-sharing` (entrega del respaldo mediante la hoja de compartir del sistema), `expo-crypto` (generación de UUID en el dispositivo). Todas deben declararse explícitamente en `package.json` en la fase en que se incorporen.
 * **Utilidades del sistema / estándar:** `Intl` y APIs nativas de JavaScript/TypeScript para manejo de cadenas (`normalize("NFD")`), fechas (`YYYY-MM-DD` y conversión ISO/UTC con `UTC-6`) y estado local (`useState`, `useEffect`, `useMemo`, `useCallback`, `Context`).
 * **Terceros mínimos estrictos (solo si el ecosistema estándar no cubre el caso):**
   * Gráficas: barras nativas ligeras (`SimpleBarRow`) implementadas en React Native sin dependencias pesadas.
-  * Backend remoto (fase de sincronización): `fastapi`, `pydantic`, `psycopg` (o `asyncpg`).
+  * Backend remoto (fases 8 y 9): `fastapi`, `pydantic`, `psycopg` (o `asyncpg`), y cliente SDK del proveedor de IA elegido (por ejemplo `google-genai` o `openai`).
 * **Limpieza de dependencias:** retirar de `package.json` las dependencias y scripts de la plantilla de Expo que no se usen (por ejemplo `reset-project`) cuando se confirme que no hacen falta.
 * **Pruebas unitarias:** `jest-expo` (preset oficial de Expo sobre Jest, el estándar de pruebas en React Native) y `@types/jest`, instalados con `npx expo install` para respetar la compatibilidad con SDK 58. Se prueban solo piezas puras y sin interfaz: `domain/rules/`, `readingMapper.ts`, los casos de uso (con repositorios falsos), el serializador/importador `.json` y `httpClient.ts`.
 * **Instalación:** todo paquete de Expo se instala con `npx expo install <paquete>`, que elige la versión compatible con SDK 58. Las APIs concretas se confirman en la documentación de SDK 58 antes de implementarlas (ver 7.3).
@@ -23,7 +23,8 @@
 | 1 | `@react-native-async-storage/async-storage`, `jest-expo` y `@types/jest` (desarrollo) |
 | 6 | Sin librería externa (barras nativas `SimpleBarRow`) |
 | 7 | `expo-sqlite`, `expo-file-system`, `expo-document-picker`, `expo-crypto`, `expo-sharing` |
-| 8 | `expo-secure-store` |
+| 8 | `expo-secure-store` (reutilizada para autenticar al propietario ante FastAPI en la llamada de IA) |
+| 9 | Reutiliza `expo-secure-store` para la sincronización `local -> cloud` |
 
 > Nota: `expo-build-properties` y `app.config.ts` se incorporarán cuando se configuren compilaciones nativas de desarrollo/producción (no forman parte del código base actual).
 
@@ -37,7 +38,7 @@
 * **Archivos:** el archivo se llama igual que lo que exporta.
   * `PascalCase` para clases, interfaces, tipos y componentes React: `ReadingRecord.ts`, `ListReadingsUseCase.ts`, `ReadingRepositoryImpl.ts`, `ReadingCard.tsx`, `ThemeContext.tsx`.
   * `camelCase` para funciones, constantes y hooks: `readingLanguages.ts`, `normalizeText.ts`, `getEffectiveStatus.ts`, `readingMapper.ts`, `useReadings.ts`, `container.ts`.
-  * Excepciones: los archivos de `src/app/` (`_layout.tsx`, `index.tsx`, `stats.tsx`, `settings.tsx`, `readings/new.tsx`, `readings/[id]/edit.tsx`), porque Expo Router los convierte en rutas, y los archivos de configuración.
+  * Excepciones: los archivos de `src/app/` (`_layout.tsx`, `index.tsx`, `stats.tsx`, `settings.tsx`, `readings/index.tsx`, `readings/new.tsx`, `readings/[id]/edit.tsx`), porque Expo Router los convierte en rutas, y los archivos de configuración.
   * Pruebas: archivo en la **misma carpeta** que el código que prueba, con sufijo `.test` (`domain/rules/normalizeText.test.ts`, `domain/use-cases/readingUseCases.test.ts`, `data/mappers/readingMapper.test.ts`, `data/repositories/ReadingRepositoryImpl.test.ts`, `data/data-sources/httpClient.test.ts`). Nunca dentro de `src/app/`.
 
 ### 1.3 Entorno, Gestor de Paquetes y Flags de Build
@@ -46,8 +47,8 @@
 * **Comandos de verificación:** `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`), `npm run lint` (`expo lint`), `npm test` (`jest`).
 * **Variables de entorno públicas (solo UX/enrutamiento, nunca secretos):**
   * `EXPO_PUBLIC_API_BASE_URL`: URL base del backend FastAPI.
-  * `EXPO_PUBLIC_ENABLE_CLOUD_SYNC`: `true` solo en builds personales/desarrollo del propietario para mostrar los controles de sincronización en `SettingsScreen`; `false` (o ausente) en el build público de Google Play Store.
-* **Secretos:** el `API_SECRET_KEY` (Bearer token) **nunca** va en variables `EXPO_PUBLIC_*` ni en el código fuente; se guarda en el dispositivo mediante `expo-secure-store`.
+  * `EXPO_PUBLIC_ENABLE_CLOUD_SYNC`: `true` solo en builds personales/desarrollo del propietario para mostrar los controles privados (comparativa de IA en `StatsScreen` y sincronización en `SettingsScreen`); `false` (o ausente) en el build público de Google Play Store.
+* **Secretos:** el `API_SECRET_KEY` (Bearer token) **nunca** va en variables `EXPO_PUBLIC_*` ni en el código fuente; se guarda en el dispositivo mediante `expo-secure-store`. La `GEMINI_API_KEY` (o clave del proveedor de IA) vive **exclusivamente** en el `.env` del servidor FastAPI.
 
 ---
 
@@ -101,10 +102,11 @@ BookDog/
 ├── src/
 │   ├── app/                         # SOLO rutas de Expo Router
 │   │   ├── _layout.tsx
-│   │   ├── index.tsx
-│   │   ├── stats.tsx
-│   │   ├── settings.tsx
+│   │   ├── index.tsx                # Pestaña Home
+│   │   ├── stats.tsx                # Pestaña Metrics / Stats
+│   │   ├── settings.tsx             # Pestaña Settings
 │   │   └── readings/
+│   │       ├── index.tsx            # Pestaña Readings (lista)
 │   │       ├── new.tsx
 │   │       └── [id]/
 │   │           └── edit.tsx
@@ -120,9 +122,10 @@ BookDog/
 │   │   │   └── ReadingValidationError.ts
 │   │   ├── repositories/
 │   │   │   ├── ReadingRepository.ts
-│   │   │   ├── BackupRepository.ts  # Fase 7 (export/import .json)
-│   │   │   └── SyncRepository.ts    # Fase 8 (local -> cloud + secure token)
-│   │   ├── rules/                   # funciones puras + pruebas *.test.ts
+│   │   │   ├── BackupRepository.ts     # Fase 7 (export/import .json)
+│   │   │   ├── AiInsightRepository.ts  # Fase 8 (roast/comparativa IA + caché local)
+│   │   │   └── SyncRepository.ts       # Fase 9 (local -> cloud + secure token)
+│   │   ├── rules/                      # funciones puras + pruebas *.test.ts
 │   │   └── use-cases/
 │   │       ├── ComputeReadingMetricsUseCase.ts
 │   │       ├── CreateReadingUseCase.ts
@@ -146,6 +149,9 @@ BookDog/
 │   │       ├── ReadingRepositoryImpl.ts
 │   │       └── ReadingRepositoryImpl.test.ts
 │   ├── features/
+│   │   ├── home/
+│   │   │   └── screens/
+│   │   │       └── HomeScreen.tsx
 │   │   ├── readings/
 │   │   ├── settings/
 │   │   │   └── screens/
@@ -175,7 +181,7 @@ BookDog/
 
 ### 3.3 Reglas de Lint (`eslint.config.js`)
 
-El archivo `eslint.config.js` hace cumplir estas fronteras con `no-restricted-imports`, usando un bloque por carpeta y uno por cada entrada del arreglo `FEATURES` (`readings`, `stats`, `settings`, `import-export`, `sync`).
+El archivo `eslint.config.js` hace cumplir estas fronteras con `no-restricted-imports`, usando un bloque por carpeta y uno por cada entrada del arreglo `FEATURES` (`home`, `readings`, `stats`, `settings`, `import-export`, `sync`).
 
 ---
 
@@ -189,20 +195,31 @@ El archivo `eslint.config.js` hace cumplir estas fronteras con `no-restricted-im
 6. **Fase 6 — Reglas de Abandono, Métricas y Estandarización de Idiomas:** *(Completada)*
    * `AbandonmentAlertBadge` (60+ días aviso / 90+ días auto-abandonado), `ComputeReadingMetricsUseCase`, `StatsScreen` con barras nativas `SimpleBarRow`.
    * Catálogo de 14 idiomas ISO 639-1 centralizado en `src/domain/constants/readingLanguages.ts`.
-7. **Fase 7 — Persistencia Local (SQLite) y Respaldo JSON (`Export` + `Import` en `Settings`):** *(Siguiente)*
+7. **Fase 7 — Persistencia Local (SQLite) y Respaldo JSON (`Export` + `Import` en `Settings`):** *(Completada)*
    * `expo-sqlite` con migraciones (`PRAGMA user_version`) y `SqliteReadingDataSource` como fuente de verdad local.
    * **Exportación `.json`:** `ExportReadingsJsonUseCase` + `expo-file-system` + `expo-sharing` generando el sobre `{ schemaVersion: 1, exportedAt, readings }` conservando `id`.
-   * **Importación `.json`:** `ImportReadingsJsonUseCase` + `expo-document-picker` con validación estricta (estructura, `READING_LANGUAGES`, fechas, formatos, estados) y política explícita ante `id` duplicados.
-   * Integrar botones de **Exportar** e **Importar** en `SettingsScreen.tsx` (sin importar librerías de infraestructura en `features/settings/`).
-8. **Fase 8 — Sincronización Manual Unidireccional (`local -> cloud`) y Seguridad:**
+   * **Importación `.json`:** `ImportReadingsJsonUseCase` + `expo-document-picker` con soporte dual (`camelCase` / `snake_case`), normalización UTC de timestamps de PostgreSQL y compatibilidad Android/SAF (`copyToCacheDirectory: false` + fallback temporal).
+   * Navegación actualizada a 4 pestañas (`Home`, `Readings`, `Metrics`, `Settings`).
+8. **Fase 8 — Comparativa de Hábitos de Lectura con IA (en `StatsScreen`):** *(Siguiente)*
+   * **Acceso exclusivo del propietario:** función protegida detrás de `EXPO_PUBLIC_ENABLE_CLOUD_SYNC=true` (oculta en builds públicos) y autenticada mediante `API_SECRET_KEY` en `expo-secure-store` (`Authorization: Bearer <API_SECRET_KEY>`).
+   * **Backend en FastAPI:** nuevo endpoint `POST /api/v1/ai/reading-roast` que resguarda la clave del proveedor de IA (`GEMINI_API_KEY` u otra) en `.env`, nunca en la app móvil.
+   * **Países con `tier` (sin APIs externas):** catálogo curado/hardcodeado de países con `{ code, name, tier: 'low' | 'medium' | 'high' }` elegido aleatoriamente (evitando repetir el último país si hay más de uno).
+   * **Prompt y tono:** solicita al modelo una estimación orientativa (sin inventar cifras oficiales ni citas falsas) comparando las lecturas del año en curso con el promedio esperado del país/tier, incluyendo el caso de `0` libros leídos, con tono burlón/malicioso y respetando el `locale` activo (`en` / `es`).
+   * **Salida estructurada y económica:** usar un modelo económico y rápido con `maxOutputTokens` limitado (aprox. 150–250 tokens) y JSON Schema estricto `{ country, tier, roast, gapEstimate }`.
+   * **Presentación y caché en `StatsScreen.tsx`:**
+     * Las métricas locales de SQLite **siempre** se renderizan de inmediato (enfoque local-first).
+     * La tarjeta de IA se muestra en la parte superior si está habilitada.
+     * Si no hay respuesta cacheada y existe el `API_SECRET_KEY` configurado, dispara la petición automáticamente (mostrando spinner). Si falla la red, muestra un error discreto con botón de reintentar sin bloquear las métricas.
+     * Si ya existe una respuesta cacheada (`{ generatedAt, readingCount, country, tier, roast, gapEstimate }`), se muestra al instante junto con un botón de **reload** para solicitar una nueva comparativa aleatoria.
+9. **Fase 9 — Sincronización Manual Unidireccional (`local -> cloud`) y Seguridad:**
    * **Sin** API key de Google Gemini ni API key/DDL de Neon en `Settings`.
    * Backend FastAPI protegido mediante `Authorization: Bearer <API_SECRET_KEY>` (comparado en servidor con `secrets.compare_digest`).
-   * Cliente guarda `API_SECRET_KEY` en `expo-secure-store` (encapsulado en `data/`/`di/`) y lo inyecta en `httpClient.ts` vía cabecera `Authorization: Bearer ...`.
+   * Cliente reutiliza `API_SECRET_KEY` almacenado en `expo-secure-store` (encapsulado en `data/`/`di/`) y lo inyecta en `httpClient.ts` vía cabecera `Authorization: Bearer ...`.
    * Controles de sincronización en `SettingsScreen.tsx` visibles únicamente cuando `EXPO_PUBLIC_ENABLE_CLOUD_SYNC=true` (build personal del propietario).
    * Envío estrictamente unidireccional (`local -> cloud`) mediante `POST /api/v1/readings/sync` con payload `{ items: [...] }`.
-9. **Fase 9 — Pruebas en Dispositivos Reales (Android 10 y Android 16) y Publicación en Google Play:**
-   * Motorola G8 Power Lite (API 29) y Samsung Galaxy A17 (API 36).
-   * Verificación de build público con `EXPO_PUBLIC_ENABLE_CLOUD_SYNC=false`, rotación de `API_SECRET_KEY` de producción y pruebas de import/export `.json`.
+10. **Fase 10 — Pruebas en Dispositivos Reales (Android 10 y Android 16) y Publicación en Google Play:**
+    * Motorola G8 Power Lite (API 29) y Samsung Galaxy A17 (API 36).
+    * Verificación de build público con `EXPO_PUBLIC_ENABLE_CLOUD_SYNC=false`, rotación de `API_SECRET_KEY` de producción y pruebas de import/export `.json`.
 
 ---
 
@@ -241,7 +258,10 @@ export type ReadingUpdate = Partial<NewReading>;
 * `BackupRepository`:
   * `exportBackup(readings: ReadingRecord[]): Promise<void>` (genera y comparte el archivo `.json`).
   * `importBackup(): Promise<ImportBackupResult>` (selecciona, valida e importa un `.json`).
-* `SyncRepository`:
+* `AiInsightRepository` (Fase 8):
+  * `getCachedRoast(): Promise<ReadingRoastInsight | null>`
+  * `generateReadingRoast(payload: ReadingRoastRequest): Promise<ReadingRoastInsight>`
+* `SyncRepository` (Fase 9):
   * `hasApiSecret(): Promise<boolean>`
   * `saveApiSecret(secret: string): Promise<void>`
   * `pushToCloud(readings: ReadingRecord[]): Promise<SyncPushResult>` (`local -> cloud`).
@@ -272,7 +292,33 @@ El archivo exportado envuelve los registros en un sobre versionado. `schemaVersi
 }
 ```
 
-### 5.4 Sincronización Unidireccional (`POST /api/v1/readings/sync`)
+### 5.4 Comparativa de Hábitos con IA (`POST /api/v1/ai/reading-roast`)
+
+* Cabecera obligatoria: `Authorization: Bearer <API_SECRET_KEY>`.
+* Payload enviado desde el dispositivo:
+  ```json
+  {
+    "country": "Finlandia",
+    "tier": "high",
+    "locale": "es",
+    "year": 2027,
+    "completedCount": 10,
+    "inProgressCount": 2,
+    "abandonedCount": 1,
+    "readings": []
+  }
+  ```
+* Respuesta estructurada (JSON Schema):
+  ```json
+  {
+    "country": "Finlandia",
+    "tier": "high",
+    "roast": "Buen trabajo, llevas 10 libros en 6 meses...",
+    "gapEstimate": "A este ritmo te quedarás corto por unos pocos libros..."
+  }
+  ```
+
+### 5.5 Sincronización Unidireccional (`POST /api/v1/readings/sync`)
 
 * Cabecera obligatoria: `Authorization: Bearer <API_SECRET_KEY>`.
 * Payload enviado desde el dispositivo: `{ "items": [ ...ReadingCreateOrSyncDto ] }`.
@@ -307,6 +353,7 @@ flowchart LR
 * Tema e idioma de la UI (`en` / `es`) persistidos en `@react-native-async-storage/async-storage` (inglés por defecto).
 * Catálogo de idiomas de lectura ampliado a 14 códigos ISO 639-1 en `src/domain/constants/readingLanguages.ts`.
 * Exportación **e importación** de respaldo `.json` con sobre `{ schemaVersion, exportedAt, readings }`, conservando `id`.
+* Comparativa de IA en `StatsScreen` (Fase 8) resuelta en el backend FastAPI con la clave del proveedor de IA en `.env`, sin exponer API keys de IA ni consumir 15 APIs externas de estadísticas.
 * Sin API key de Google Gemini ni API key/DDL de Neon en la pantalla de `Settings`.
 * Sincronización estrictamente unidireccional (`local -> cloud`) protegida con Bearer token en `expo-secure-store` y oculta en builds públicos mediante `EXPO_PUBLIC_ENABLE_CLOUD_SYNC`.
 * Backend FastAPI en repositorio separado; hosting previsto: **Render** (alternativa: **Vercel**).
@@ -315,7 +362,7 @@ flowchart LR
 ### 7.2 Hosting del Backend (Render)
 
 * Se despliega el servicio web FastAPI con HTTPS provisto por la plataforma (`fastapi run app/main.py --host 0.0.0.0 --port $PORT`).
-* `API_SECRET_KEY` y la cadena de conexión a Neon viven solo en variables de entorno del servidor.
+* `API_SECRET_KEY`, `GEMINI_API_KEY` (o clave del proveedor de IA) y la cadena de conexión a Neon viven solo en variables de entorno del servidor.
 
 ### 7.3 Verificaciones Técnicas Pendientes
 

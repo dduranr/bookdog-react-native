@@ -13,7 +13,7 @@ const translations = {
   en: {
     appName: 'BookDog',
     readings: 'Readings',
-    stats: 'Metrics',
+    stats: 'Statistics',
     settings: 'Settings',
     searchPlaceholder: 'Search by title or author...',
     all: 'All',
